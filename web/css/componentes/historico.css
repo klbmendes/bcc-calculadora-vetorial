@@ -1,5 +1,5 @@
 .historico {
-  margin-top: auto;
+  margin-top: 0;
   padding: var(--esp-5);
   border-top: 1px solid var(--fio);
 }
@@ -48,7 +48,7 @@
 }
 
 .historico__operacao {
-  font-size: var(--texto-xs);
+  font-size: var(--texto-sm);
   color: var(--tinta-fraca);
 }
 

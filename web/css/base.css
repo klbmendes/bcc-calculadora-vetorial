@@ -154,3 +154,10 @@ button:disabled {
     transition-duration: 1ms !important;
   }
 }
+
+/* Texto corrido sem palavra sozinha na última linha. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}

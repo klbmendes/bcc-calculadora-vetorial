@@ -26,7 +26,20 @@ export default {
       }
     }
 
-    return { grupo, opcoes, navegar };
+    // Prevenção de erro: a fronteira entre o que vira desenho e o que vira barras fica à vista.
+    const desenhaveis = computed(() => opcoes.value.filter((n) => props.destacadas.includes(n)));
+    const emBarras = computed(() => opcoes.value.filter((n) => !props.destacadas.includes(n)));
+    const fronteira = computed(() => emBarras.value.find((n) => n > Math.max(...desenhaveis.value)));
+    const legenda = computed(() => {
+      if (!desenhaveis.value.length || !emBarras.value.length) return null;
+      const lista = desenhaveis.value.join(' e ');
+      const barras = emBarras.value.length > 1
+        ? `de ${emBarras.value[0]} a ${emBarras.value.at(-1)}`
+        : String(emBarras.value[0]);
+      return `${lista} viram desenho; ${barras}, barras por componente.`;
+    });
+
+    return { grupo, opcoes, navegar, fronteira, legenda };
   },
   template: `
     <div class="controle-dimensao">
@@ -41,12 +54,13 @@ export default {
           type="button"
           role="radio"
           class="controle-dimensao__opcao"
-          :title="destacadas.includes(n) ? 'Dimensão ' + n + ': vetores desenhados no gráfico' : undefined"
+          :class="{ 'controle-dimensao__opcao--fronteira': n === fronteira }"
           :aria-checked="valor === n"
           :tabindex="valor === n ? 0 : -1"
           @click="$emit('alterar', n)"
         >{{ n }}</button>
       </div>
+      <p v-if="legenda" class="controle-dimensao__legenda">{{ legenda }}</p>
     </div>
   `,
 };

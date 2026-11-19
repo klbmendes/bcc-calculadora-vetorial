@@ -26,7 +26,7 @@
   color: var(--tinta);
 }
 
-.seletor-operacao__aba[aria-selected="true"] {
+.seletor-operacao__aba[aria-checked="true"] {
   background: var(--tinta);
   color: var(--superficie);
   font-weight: 700;
@@ -39,7 +39,7 @@
   color: var(--tinta-fraca);
 }
 
-.seletor-operacao__aba[aria-selected="true"] .seletor-operacao__simbolo {
+.seletor-operacao__aba[aria-checked="true"] .seletor-operacao__simbolo {
   color: var(--superficie);
 }
 
@@ -50,7 +50,7 @@
   outline-offset: -4px;
 }
 
-.seletor-operacao__aba--indisponivel[aria-selected="true"] {
+.seletor-operacao__aba--indisponivel[aria-checked="true"] {
   outline-color: color-mix(in srgb, var(--superficie) 45%, transparent);
 }
 
@@ -63,7 +63,7 @@
   font-weight: 500;
 }
 
-.seletor-operacao__aba[aria-selected="true"] .seletor-operacao__restricao {
+.seletor-operacao__aba[aria-checked="true"] .seletor-operacao__restricao {
   background: color-mix(in srgb, var(--superficie) 18%, transparent);
   color: var(--superficie);
 }
@@ -73,14 +73,19 @@
   outline-offset: 2px;
 }
 
-/* Em larguras intermediárias só a aba ativa mostra o nome; as outras ficam com o símbolo. */
+/* Em larguras intermediárias o nome continua visível (reconhecer, não lembrar):
+   símbolo sobre o nome, em letra menor, como nas abas do tablet. */
 @media (max-width: 82rem) and (min-width: 75.01rem) {
-  .seletor-operacao__aba:not([aria-selected="true"]) .seletor-operacao__nome {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .seletor-operacao__aba {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding-block: 2px;
+    line-height: 1.15;
+  }
+
+  .seletor-operacao__nome {
+    font-size: var(--texto-xs);
   }
 }
 
@@ -116,5 +121,19 @@
 @media (pointer: coarse) {
   .seletor-operacao__aba {
     min-height: var(--altura-md);
+  }
+}
+
+/* Projetor: as seis operações numa linha só, ao lado da marca. */
+@media (min-width: 60rem) and (max-width: 75rem) and (max-height: 50rem) {
+  .seletor-operacao {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .seletor-operacao__aba {
+    min-height: var(--altura-lg);
+    padding: 2px var(--esp-1);
   }
 }

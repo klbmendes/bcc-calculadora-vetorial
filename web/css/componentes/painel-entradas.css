@@ -108,7 +108,7 @@
 
 .editor-vetor__indice {
   padding-left: 2px;
-  font-size: var(--texto-xs);
+  font-size: var(--texto-sm);
   color: var(--tinta-fraca);
 }
 
@@ -238,4 +238,15 @@
 .campo-numero:has(input[aria-invalid="true"]) .campo-numero__sinal {
   border-color: var(--erro);
   background: var(--erro-fundo);
+}
+
+/* Fronteira entre as dimensões que viram desenho e as que viram barras. */
+.controle-dimensao__opcao--fronteira {
+  border-left: 2px solid var(--fio-forte);
+}
+
+.controle-dimensao__legenda {
+  margin-top: var(--esp-2);
+  font-size: var(--texto-sm);
+  color: var(--tinta-fraca);
 }

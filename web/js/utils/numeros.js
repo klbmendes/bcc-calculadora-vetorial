@@ -56,3 +56,15 @@ function latexNumero(valor) {
 export function formatarTupla(valores) {
   return `(${valores.map(formatarNumero).join('; ')})`;
 }
+
+/**
+ * Divide um vetor colado de uma vez: "(2; 3; 1)", "2, 3, 1", "2 3 1" ou colunas do Excel.
+ * Com ";" ou ", " (vírgula seguida de espaço) separa por eles; senão, por espaços.
+ * A vírgula sem espaço continua sendo a decimal ("2,5").
+ */
+export function dividirVetor(texto) {
+  const limpo = String(texto ?? '').trim().replace(/^[([{]\s*|\s*[)\]}]$/g, '');
+  if (limpo.includes(';')) return limpo.split(';').map((parte) => parte.trim()).filter(Boolean);
+  if (/,\s/.test(limpo)) return limpo.split(/,\s+/).map((parte) => parte.trim()).filter(Boolean);
+  return limpo.split(/\s+/).filter(Boolean);
+}

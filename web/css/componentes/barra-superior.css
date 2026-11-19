@@ -64,3 +64,24 @@
     justify-content: flex-start;
   }
 }
+
+.barra-superior__acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-1);
+}
+
+/* Projetor (ex.: 1024×768): uma barra só, com marca, operações e ações na mesma linha,
+   para o gráfico ganhar a altura que a segunda linha tomava. */
+@media (min-width: 60rem) and (max-width: 75rem) and (max-height: 50rem) {
+  .barra-superior {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "marca navegacao acoes";
+    gap: var(--esp-3);
+    padding-block: var(--esp-1);
+  }
+
+  .barra-superior__subtitulo {
+    display: none;
+  }
+}

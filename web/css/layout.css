@@ -126,3 +126,32 @@
     grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
   }
 }
+
+/* Projetor (ex.: 1024×768): tela larga mas baixa. A conta volta para o lado do
+   gráfico, acima da dobra, e a tela inteira cabe na altura: cada coluna rola sozinha. */
+@media (min-width: 60rem) and (max-width: 75rem) and (max-height: 50rem) {
+  .app {
+    height: 100dvh;
+  }
+
+  .area-trabalho {
+    grid-template-columns: minmax(15rem, 17rem) minmax(0, 1fr) minmax(17rem, 20rem);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "entradas grafico resultado";
+    height: auto;
+    min-height: 0;
+  }
+
+  .area-trabalho > * {
+    overflow-y: auto;
+  }
+
+  .area-entradas {
+    grid-row: auto;
+  }
+
+  .area-resultado {
+    border-top: 0;
+    border-left: 1px solid var(--fio);
+  }
+}

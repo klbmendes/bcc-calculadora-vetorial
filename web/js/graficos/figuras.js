@@ -3,32 +3,36 @@
 
 import { GRAFICO } from '../config.js';
 import { formatarNumero, formatarTupla } from '../utils/numeros.js';
+import { construir } from './construcoes.js';
 
 /**
  * @typedef {{ id: string, rotulo: string, valores: number[], cor: string }} Serie
  * @typedef {{ componente: number|null, ids: string[] }} Destaque
  */
 
-export function construirFigura({ series, destaque, cores, dimensao, revisaoVista, compacto = false, animar = false }) {
-  if (dimensao === 2) {
-    return figura2d(series, destaque, cores, revisaoVista, compacto, animar);
-  }
-  if (dimensao === 3) {
-    return figura3d(series, destaque, cores, revisaoVista, compacto);
+export function construirFigura({
+  series, destaque, cores, dimensao, revisaoVista, construcao, compacto = false, animar = false,
+}) {
+  if (dimensao === 2 || dimensao === 3) {
+    const geometria = construcaoDasSeries(construcao, series, cores);
+    return dimensao === 2
+      ? figura2d(series, destaque, cores, revisaoVista, compacto, animar, geometria)
+      : figura3d(series, destaque, cores, revisaoVista, compacto, geometria);
   }
   return figuraComponentes(series, destaque, cores, dimensao, revisaoVista);
 }
 
 // ---------- 2D ----------
 
-function figura2d(series, destaque, cores, revisaoVista, compacto, animar) {
-  const limites = limitesDosEixos(series, 2);
+function figura2d(series, destaque, cores, revisaoVista, compacto, animar, geometria) {
+  const limites = limitesDosEixos([...series, ...pontosDaConstrucao(geometria)], 2);
   const passo = passoDaGrade(maiorExtensao(limites), compacto);
   const data = [];
 
   for (const serie of seriesDestacadas(series, destaque)) {
     data.push(...grifoNoEixo2d(serie, destaque.componente, cores));
   }
+  data.push(...geometria.linhas.filter((l) => l.abaixo).map((l) => traco2d(l, cores)));
 
   // Seta, ponta e rótulo num único traço: assim o Plotly anima o vetor inteiro
   // (da origem até a ponta) quando os valores mudam.
@@ -56,6 +60,9 @@ function figura2d(series, destaque, cores, revisaoVista, compacto, animar) {
     });
   }
 
+  // A construção vem depois dos vetores: os índices dos vetores não mudam e a animação continua.
+  data.push(...geometria.linhas.filter((l) => !l.abaixo).map((l) => traco2d(l, cores)));
+
   const eixo = (nome, indice) => ({
     range: limites[indice],
     dtick: passo,
@@ -65,7 +72,7 @@ function figura2d(series, destaque, cores, revisaoVista, compacto, animar) {
     zerolinewidth: 1.5,
     showline: false,
     ticks: '',
-    title: { text: nome, font: { size: 14, color: cores.tintaSuave } },
+    title: { text: nome, font: { size: GRAFICO.tamanhoTituloEixo, color: cores.tintaSuave } },
     tickfont: { color: cores.tintaSuave },
     fixedrange: false,
   });
@@ -111,8 +118,8 @@ function grifoNoEixo2d(serie, componente, cores) {
 
 // ---------- 3D ----------
 
-function figura3d(series, destaque, cores, revisaoVista, compacto) {
-  const limites = limitesDosEixos(series, 3);
+function figura3d(series, destaque, cores, revisaoVista, compacto, geometria) {
+  const limites = limitesDosEixos([...series, ...pontosDaConstrucao(geometria)], 3);
   const extensoes = limites.map(([minimo, maximo]) => maximo - minimo);
   const maior = Math.max(...extensoes);
   const passo = passoDaGrade(maior, compacto);
@@ -121,6 +128,7 @@ function figura3d(series, destaque, cores, revisaoVista, compacto) {
   for (const serie of seriesDestacadas(series, destaque)) {
     data.push(...grifoNoEixo3d(serie, destaque.componente, cores));
   }
+  data.push(...geometria.linhas.filter((l) => l.abaixo).map((l) => traco3d(l, cores)));
 
   for (const serie of series) {
     const [x, y, z] = serie.valores;
@@ -151,6 +159,9 @@ function figura3d(series, destaque, cores, revisaoVista, compacto) {
     }
   }
 
+  data.push(...geometria.planos.map((plano) => plano3d(plano)));
+  data.push(...geometria.linhas.filter((l) => !l.abaixo).map((l) => traco3d(l, cores)));
+
   const eixo = (nome, indice) => ({
     range: limites[indice],
     dtick: passo,
@@ -158,7 +169,7 @@ function figura3d(series, destaque, cores, revisaoVista, compacto) {
     zerolinecolor: cores.tintaSuave,
     showbackground: true,
     backgroundcolor: cores.fundo,
-    title: { text: nome, font: { size: 14, color: cores.tintaSuave } },
+    title: { text: nome, font: { size: GRAFICO.tamanhoTituloEixo, color: cores.tintaSuave } },
     tickfont: { color: cores.tintaSuave },
     showspikes: false,
   });
@@ -246,7 +257,7 @@ function figuraComponentes(series, destaque, cores, dimensao, revisaoVista) {
       xaxis: {
         tickvals: indices,
         ticktext: indices.map(String),
-        title: { text: 'componente', font: { size: 14, color: cores.tintaSuave } },
+        title: { text: 'componente', font: { size: GRAFICO.tamanhoTituloEixo, color: cores.tintaSuave } },
         tickfont: { color: cores.tintaSuave },
         showgrid: false,
         zeroline: false,
@@ -261,13 +272,68 @@ function figuraComponentes(series, destaque, cores, dimensao, revisaoVista) {
   };
 }
 
+// ---------- construção geométrica ----------
+
+/** Liga as séries (a, b e o resultado c) à construção da operação escolhida. */
+function construcaoDasSeries(tipo, series, cores) {
+  const pronta = (id) => series.find((serie) => serie.id === id && !serie.pendente);
+  const [a, b, c] = ['vetor-0', 'vetor-1', 'resultado'].map(pronta);
+  return construir(
+    tipo,
+    { a: a?.valores, b: b?.valores, c: c?.valores },
+    { a: a?.cor ?? cores.tintaSuave, b: b?.cor ?? cores.tintaSuave, c: c?.cor ?? cores.tintaSuave, guia: cores.tintaSuave },
+  );
+}
+
+function pontosDaConstrucao(geometria) {
+  return [...geometria.linhas.flatMap((l) => l.pontos), ...geometria.planos.flatMap((p) => p.vertices)]
+    .map((valores) => ({ valores }));
+}
+
+const coordenada = (pontos, eixo) => pontos.map((p) => p[eixo]);
+/** O texto vai num só ponto da linha: o indicado pela construção ou, por padrão, a ponta. */
+const textoNaPonta = (l) => {
+  const onde = l.indiceTexto ?? l.pontos.length - 1;
+  return l.pontos.map((_, i) => (l.texto && i === onde ? l.texto : ''));
+};
+
+function traco2d(l, cores) {
+  return {
+    type: 'scatter', mode: l.texto ? 'lines+text' : 'lines', hoverinfo: 'skip',
+    x: coordenada(l.pontos, 0), y: coordenada(l.pontos, 1),
+    line: { color: l.cor, width: l.largura, dash: l.traco },
+    opacity: l.opacidade,
+    text: textoNaPonta(l), textposition: l.posicaoTexto ?? 'top center',
+    textfont: { color: l.cor, size: GRAFICO.tamanhoTexto, family: cores.fonte },
+  };
+}
+
+function traco3d(l, cores) {
+  return {
+    type: 'scatter3d', mode: l.texto ? 'lines+text' : 'lines', hoverinfo: 'skip',
+    x: coordenada(l.pontos, 0), y: coordenada(l.pontos, 1), z: coordenada(l.pontos, 2),
+    line: { color: l.cor, width: l.largura + 1, dash: l.traco },
+    opacity: l.opacidade,
+    text: textoNaPonta(l), textposition: l.posicaoTexto ?? 'top center',
+    textfont: { color: l.cor, size: GRAFICO.tamanhoTexto, family: cores.fonte },
+  };
+}
+
+function plano3d(plano) {
+  const [x, y, z] = [0, 1, 2].map((eixo) => coordenada(plano.vertices, eixo));
+  return {
+    type: 'mesh3d', x, y, z, i: [0, 0], j: [1, 2], k: [2, 3],
+    color: plano.cor, opacity: GRAFICO.construcao.opacidadePlano, flatshading: true, hoverinfo: 'skip',
+  };
+}
+
 // ---------- auxiliares ----------
 
 function layoutBase(cores, revisaoVista) {
   return {
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: cores.fundo,
-    font: { family: cores.fonte, color: cores.tinta, size: 13 },
+    font: { family: cores.fonte, color: cores.tinta, size: GRAFICO.tamanhoTexto },
     margin: { l: 52, r: 20, t: 20, b: 48 },
     showlegend: false,
     hovermode: 'closest',

@@ -25,6 +25,12 @@ export const INTERFACE = Object.freeze({
   casasDecimais: 4,
   /** A partir deste valor absoluto os números aparecem em notação científica (igual ao Java). */
   limiteNotacaoCientifica: 1e15,
+  /** Por quanto tempo o aviso "Desfazer" fica na tela depois de uma ação que apaga dados (ms). */
+  duracaoDesfazer: 8000,
+  /** Acima disso, o aviso de componentes descartados diz só quantos foram. */
+  maximoListado: 4,
+  /** Menor fração do tamanho da resposta antes de ela passar a rolar na horizontal. */
+  escalaMinimaResposta: 0.6,
   /** Pausa na digitação antes de o leitor de tela anunciar a nova resposta (ms). */
   atrasoAnuncio: 900,
   locale: 'pt-BR',
@@ -88,6 +94,16 @@ export const GRAFICO = Object.freeze({
   espessuraGrifo: 12,
   tracoGrifo: 3,
   nomesEixos: ['x', 'y', 'z'],
+  /** Texto do gráfico (números dos eixos) e títulos dos eixos, em px: legíveis no fundo da sala. */
+  tamanhoTexto: 15,
+  /** Idioma registrado no Plotly para a barra de ferramentas (ver services/plotly.js). */
+  locale: 'pt-br',
+  tamanhoTituloEixo: 16,
+  /** Construções geométricas (paralelogramo, projeção...): traço fino, para não competir com os vetores. */
+  construcao: {
+    traco: 'dash', tracoAuxiliar: 'dot', largura: 2, larguraSombra: 3.5, larguraFaixa: 11, opacidadeFaixa: 0.32,
+    folgaReta: 1.15, raioAngulo: 0.3, passosArco: 24, ladoAnguloReto: 0.12, opacidadePlano: 0.14,
+  },
   /** Navegação pelo teclado: fração da faixa por toque nas setas, fator de zoom e giro do 3D. */
   teclado: { deslocamento: 0.1, zoom: 1.25, giro: Math.PI / 18, elevacao: 0.2 },
 });

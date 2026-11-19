@@ -1,5 +1,8 @@
 import FormulaKatex from './FormulaKatex.js';
-import { alternarSinal } from '../utils/numeros.js';
+import { alternarSinal, dividirVetor } from '../utils/numeros.js';
+
+/** O que pode aparecer num número digitado: dígitos, vírgula, ponto, sinais e expoente. */
+const CARACTERES_DE_NUMERO = /^[0-9.,+\-−eE\s]*$/;
 
 /**
  * Campo de um número digitado. Em telas de toque ganha um botão ± ao lado,
@@ -17,12 +20,45 @@ export default {
     idErro: { type: String, default: undefined },
     rotuloSinal: { type: String, required: true },
   },
-  emits: ['atualizar'],
+  emits: ['atualizar', 'colar'],
   setup(props, { emit }) {
     function trocarSinal() {
       emit('atualizar', alternarSinal(props.valor));
     }
-    return { trocarSinal };
+
+    // Prevenção de erro: letras e símbolos que nunca formam um número não entram.
+    function aoAntesDeDigitar(evento) {
+      if (evento.inputType === 'insertText' && evento.data && !CARACTERES_DE_NUMERO.test(evento.data)) {
+        evento.preventDefault();
+      }
+    }
+
+    // Colar "(2; 3; 1)" num campo distribui os valores pelos componentes seguintes.
+    function aoColar(evento) {
+      const partes = dividirVetor(evento.clipboardData?.getData('text'));
+      if (partes.length > 1) {
+        evento.preventDefault();
+        emit('colar', partes);
+      }
+    }
+
+    // Enter avança para o próximo campo de número, como numa planilha.
+    function aoConfirmar(evento) {
+      const campos = [...document.querySelectorAll('.campo-numero input')];
+      const proximo = campos[campos.indexOf(evento.target) + 1];
+      if (proximo) {
+        evento.preventDefault();
+        proximo.focus();
+      }
+    }
+
+    // Na fonte mono o hífen parece solto ("- 1"); ao sair do campo vira o menos tipográfico.
+    function aoSair(evento) {
+      const texto = evento.target.value;
+      if (/^\s*-/.test(texto)) emit('atualizar', texto.replace(/^\s*-/, '−'));
+    }
+
+    return { trocarSinal, aoAntesDeDigitar, aoColar, aoConfirmar, aoSair };
   },
   template: `
     <span class="campo-numero">
@@ -37,6 +73,10 @@ export default {
         :aria-label="rotulo"
         @input="$emit('atualizar', $event.target.value)"
         @focus="$event.target.select()"
+        @beforeinput="aoAntesDeDigitar"
+        @paste="aoColar"
+        @keydown.enter="aoConfirmar"
+        @blur="aoSair"
       >
       <button
         type="button"

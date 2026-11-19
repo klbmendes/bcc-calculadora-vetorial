@@ -2,20 +2,21 @@ import { ref, computed, inject, watch, nextTick } from 'vue';
 import GraficoPlotly from './GraficoPlotly.js';
 import FormulaKatex from './FormulaKatex.js';
 import Icone from './Icone.js';
+import TextoMatematico from './TextoMatematico.js';
 import { construirFigura } from '../graficos/figuras.js';
 import { TECLAS_GRAFICO } from '../graficos/teclado.js';
 import { useTema } from '../composables/useTema.js';
 import { useConsultaMidia } from '../composables/useConsultaMidia.js';
 import { GRAFICO, TOKENS_GRAFICO } from '../config.js';
 import { lerToken } from '../utils/tokens.js';
-import { formatarTupla, latexTupla } from '../utils/numeros.js';
+import { formatarTupla, latexTupla, lerNumero } from '../utils/numeros.js';
 
 const ID_RESULTADO = 'resultado';
 
 /** Área do gráfico: legenda, figura 2D/3D (ou barras por componente em n > 3) e dicas de uso. */
 export default {
   name: 'AreaGrafico',
-  components: { GraficoPlotly, FormulaKatex, Icone },
+  components: { GraficoPlotly, FormulaKatex, Icone, TextoMatematico },
   setup() {
     const calc = inject('calculadora');
     const { temaEfetivo } = useTema();
@@ -80,6 +81,56 @@ export default {
 
     const seriesProntas = computed(() => series.value.filter((serie) => !serie.pendente));
 
+    /** Vetores ainda incompletos: continuam na legenda, esmaecidos, dizendo o que falta. */
+    const vetoresIncompletos = computed(() =>
+      calc.vetoresAtivos.value
+        .filter((_, posicao) => calc.vetoresDesenhaveis.value[posicao] === null)
+        .map((indice) => {
+          const nome = calc.nomesVetores.value[indice];
+          const faltam = calc.campos.value[indice]
+            .map((campo, componente) => (lerNumero(campo) === null ? `${nome}_{${componente + 1}}` : null))
+            .filter(Boolean);
+          return {
+            id: `vetor-${indice}`,
+            token: TOKENS_GRAFICO.vetor(indice),
+            latex: `\\vec{${nome}}\\colon\\ \\text{falta }${faltam.join(',\\ ')}`,
+          };
+        }),
+    );
+
+    /** O resultado na legenda diz de onde veio: c = a + b = (…). */
+    function latexDaLegenda(serie) {
+      const valor = latexTupla(serie.valores);
+      return serie.id === ID_RESULTADO
+        ? `\\vec{${serie.rotulo}} = ${calc.operacao.value.simboloLatex} = ${valor}`
+        : `\\vec{${serie.rotulo}} = ${valor}`;
+    }
+
+    /** O resultado que não pode existir nesta dimensão também fica na legenda, com o motivo. */
+    const resultadoIndisponivel = computed(() => {
+      const restricao = calc.incompatibilidade.value;
+      if (!restricao || calc.operacao.value.tipoResultado !== 'vetor') return null;
+      return {
+        token: TOKENS_GRAFICO.resultado,
+        latex: `\\vec{${calc.nomeResultado.value}}\\colon\\ \\text{só em }\\mathbb{R}^{${restricao.dimensaoExigida}}`,
+      };
+    });
+
+    /** Explicação da construção desenhada (vem do catálogo); só quando ela está de fato no gráfico. */
+    const explicacaoDaConstrucao = computed(() =>
+      desenhavel.value && seriesProntas.value.length && !vetoresIncompletos.value.length && !calc.incompatibilidade.value
+        ? calc.operacao.value.explicacao
+        : null,
+    );
+
+    // No celular o gráfico fica abaixo da conta: ao tocar num passo, ele vem para a vista
+    // para mostrar o componente grifado.
+    const secao = ref(null);
+    watch(calc.componenteDestacado, (componente) => {
+      if (componente === null || !toqueComRolagem.value) return;
+      secao.value?.scrollIntoView({ block: 'nearest', behavior: movimentoReduzido.value ? 'auto' : 'smooth' });
+    });
+
     /** No resultado vetorial, grifa o componente do resultado; no escalar, o das entradas. */
     const destaque = computed(() => {
       const componente = calc.componenteDestacado.value;
@@ -111,6 +162,7 @@ export default {
         cores: cores.value,
         dimensao: calc.dimensao.value,
         revisaoVista: revisaoVista.value,
+        construcao: calc.operacao.value.construcao,
         compacto: compacto.value,
         animar: !movimentoReduzido.value,
       }),
@@ -130,13 +182,14 @@ export default {
         return null; // nada desenhado: não há gesto para ensinar
       }
       const gesto = tresD.value ? 'Arraste para girar' : 'Arraste para mover';
+      const teclado = 'pelo teclado: setas, + e − e 0';
       if (toqueComRolagem.value) {
         return explorando.value
           ? `${gesto} · toque em Concluir para voltar a rolar a página`
-          : `Toque no gráfico para ${tresD.value ? 'girar' : 'mover'} e aproximar`;
+          : `Toque em Explorar o gráfico para ${tresD.value ? 'girar' : 'mover'} e aproximar`;
       }
-      if (colunasFixas.value) return `${gesto} · role para aproximar`;
-      return `${gesto} · aproxime pela barra de ferramentas do gráfico`;
+      if (colunasFixas.value) return `${gesto} · role para aproximar · ${teclado}`;
+      return `${gesto} · aproxime pela barra de ferramentas · ${teclado}`;
     });
 
     const rotuloAcessivel = computed(
@@ -148,12 +201,12 @@ export default {
     }
 
     return {
-      calc, seriesProntas, figura, titulo, dica, desenhavel, rotuloAcessivel, centralizar, latexTupla,
+      calc, secao, seriesProntas, vetoresIncompletos, resultadoIndisponivel, latexDaLegenda, explicacaoDaConstrucao, figura, titulo, dica, desenhavel, rotuloAcessivel, centralizar, latexTupla,
       toqueComRolagem, explorando, opcoesPlotly, TECLAS_GRAFICO, tresD, botaoExplorar, botaoConcluir, alternarExploracao,
     };
   },
   template: `
-    <section class="area-grafico painel-grafico" aria-labelledby="titulo-grafico">
+    <section ref="secao" class="area-grafico painel-grafico" aria-labelledby="titulo-grafico">
       <header class="painel-grafico__cabecalho">
         <h2 id="titulo-grafico" class="painel-grafico__titulo">
           {{ titulo }} <FormulaKatex :latex="'\\\\mathbb{R}^{' + calc.dimensao.value + '}'" />
@@ -161,9 +214,23 @@ export default {
         <ul class="painel-grafico__legenda" aria-label="Legenda">
           <li v-for="serie in seriesProntas" :key="serie.id" :style="{ '--cor-serie': 'var(' + serie.token + ')' }">
             <span class="painel-grafico__amostra" aria-hidden="true"></span>
-            <FormulaKatex :latex="'\\\\vec{' + serie.rotulo + '} = ' + latexTupla(serie.valores)" />
+            <FormulaKatex :latex="latexDaLegenda(serie)" />
+          </li>
+          <li v-for="vetor in vetoresIncompletos" :key="vetor.id" class="painel-grafico__pendente"
+              :style="{ '--cor-serie': 'var(' + vetor.token + ')' }">
+            <span class="painel-grafico__amostra" aria-hidden="true"></span>
+            <FormulaKatex :latex="vetor.latex" />
+          </li>
+          <li v-if="resultadoIndisponivel" class="painel-grafico__pendente"
+              :style="{ '--cor-serie': 'var(' + resultadoIndisponivel.token + ')' }">
+            <span class="painel-grafico__amostra" aria-hidden="true"></span>
+            <FormulaKatex :latex="resultadoIndisponivel.latex" />
           </li>
         </ul>
+        <p v-if="explicacaoDaConstrucao" class="painel-grafico__construcao">
+          <span class="painel-grafico__amostra-construcao" aria-hidden="true"></span>
+          <TextoMatematico :texto="explicacaoDaConstrucao" />
+        </p>
         <button v-if="desenhavel" type="button" class="botao botao--icone botao--discreto"
                 aria-label="Centralizar a vista" title="Centralizar a vista" @click="centralizar">
           <Icone nome="centralizar" />

@@ -16,11 +16,31 @@ export default {
     invalidos: { type: Array, required: true },
   },
   emits: ['atualizar'],
-  setup(props) {
+  setup(props, { emit }) {
     const cor = computed(() => `var(--vetor-${props.indiceCor})`);
     const temErro = computed(() => props.invalidos.includes(true));
     const idErro = computed(() => `erro-vetor-${props.nome}`);
-    return { cor, temErro, idErro };
+
+    /** Diagnóstico por componente: os que estão vazios e os que não são número. */
+    const problemas = computed(() => {
+      const vazios = [];
+      const naoNumeros = [];
+      props.invalidos.forEach((invalido, componente) => {
+        if (!invalido) return;
+        const nome = `${props.nome}_{${componente + 1}}`;
+        (String(props.valores[componente]).trim() === '' ? vazios : naoNumeros).push(nome);
+      });
+      return { vazios, naoNumeros };
+    });
+    const listar = (nomes) => nomes.join(',\\ ');
+
+    function colar(componente, partes) {
+      partes.slice(0, props.valores.length - componente).forEach((parte, deslocamento) => {
+        emit('atualizar', componente + deslocamento, parte);
+      });
+    }
+
+    return { cor, temErro, idErro, problemas, listar, colar };
   },
   template: `
     <fieldset class="editor-vetor" :style="{ '--cor-vetor': cor }">
@@ -39,10 +59,20 @@ export default {
             :rotulo="'Componente ' + (componente + 1) + ' do vetor ' + nome"
             :rotulo-sinal="'Trocar o sinal do componente ' + (componente + 1) + ' do vetor ' + nome"
             @atualizar="(texto) => $emit('atualizar', componente, texto)"
+            @colar="(partes) => colar(componente, partes)"
           />
         </label>
       </div>
-      <p v-if="temErro" :id="idErro" class="editor-vetor__erro">Digite um número em cada componente.</p>
+      <p v-if="temErro" :id="idErro" class="editor-vetor__erro">
+        <span v-if="problemas.naoNumeros.length">
+          <FormulaKatex :latex="listar(problemas.naoNumeros)" />
+          {{ problemas.naoNumeros.length > 1 ? 'não são números' : 'não é um número' }}:
+          use dígitos e vírgula ou ponto, como −1,5.
+        </span>
+        <span v-if="problemas.vazios.length">
+          Preencha <FormulaKatex :latex="listar(problemas.vazios)" />.
+        </span>
+      </p>
     </fieldset>
   `,
 };

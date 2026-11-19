@@ -29,5 +29,11 @@ export function useHistorico() {
     salvarArmazenado(ARMAZENAMENTO.historico, []);
   }
 
-  return { itens, registrar, limpar };
+  /** Volta a lista a um estado anterior (usado para desfazer "Limpar"). */
+  function definirItens(lista) {
+    itens.value = lista;
+    salvarArmazenado(ARMAZENAMENTO.historico, lista);
+  }
+
+  return { itens, registrar, limpar, definirItens };
 }

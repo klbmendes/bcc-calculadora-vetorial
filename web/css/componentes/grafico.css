@@ -90,7 +90,7 @@
 
 .painel-grafico__rodape {
   padding: var(--esp-3) var(--esp-5) var(--esp-4);
-  font-size: var(--texto-xs);
+  font-size: var(--texto-sm);
   color: var(--tinta-fraca);
 }
 
@@ -120,7 +120,7 @@
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
   padding: var(--esp-4);
   border: 0;
@@ -192,4 +192,39 @@
 
 .grafico-plotly:focus-visible ~ .grafico-plotly__teclas {
   clip-path: none;
+}
+/* Vetor incompleto: fica na legenda, esmaecido, dizendo o que falta. */
+.painel-grafico__pendente {
+  opacity: 0.75;
+}
+
+.painel-grafico__pendente .painel-grafico__amostra {
+  background: repeating-linear-gradient(90deg, var(--cor-serie) 0 4px, transparent 4px 7px);
+}
+
+/* Explicação da construção geométrica desenhada (traço fino tracejado). */
+.painel-grafico__construcao {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-2);
+  max-width: 72ch;
+  font-size: var(--texto-sm);
+  color: var(--tinta-suave);
+  text-wrap: pretty;
+}
+
+.painel-grafico__amostra-construcao {
+  flex: none;
+  width: 1.125rem;
+  border-top: 2px dashed var(--tinta-suave);
+  transform: translateY(-0.3em);
+}
+
+/* Projetor: a tela tem altura fixa, então o gráfico ocupa o que sobra (sem o mínimo do
+   tablet, que empurraria o rodapé para fora). */
+@media (min-width: 60rem) and (max-width: 75rem) and (max-height: 50rem) {
+  .painel-grafico__tela {
+    min-height: 0;
+  }
 }

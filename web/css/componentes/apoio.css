@@ -1,0 +1,162 @@
+/* Peças de apoio: aviso "Desfazer" e painel de ajuda. */
+
+/* ---------- Desfazer ---------- */
+
+.aviso-desfazer {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--esp-5));
+  z-index: 10;
+  translate: -50% 0;
+  max-width: calc(100vw - 2 * var(--esp-4));
+}
+
+.aviso-desfazer__caixa {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-2) var(--esp-2) var(--esp-2) var(--esp-4);
+  border-radius: var(--raio-md);
+  background: var(--tinta);
+  color: var(--superficie);
+  font-size: var(--texto-sm);
+}
+
+.aviso-desfazer__acao,
+.aviso-desfazer__fechar {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--altura-md);
+  border: 0;
+  border-radius: var(--raio-sm);
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
+
+.aviso-desfazer__acao {
+  padding: 0 var(--esp-3);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.aviso-desfazer__fechar {
+  width: var(--altura-md);
+}
+
+.aviso-desfazer__fechar svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.aviso-desfazer__acao:hover,
+.aviso-desfazer__fechar:hover {
+  background: color-mix(in srgb, var(--superficie) 14%, transparent);
+}
+
+.aviso-desfazer :focus-visible {
+  outline-color: var(--superficie);
+  outline-offset: -3px;
+}
+
+/* ---------- Ajuda ---------- */
+
+.ajuda {
+  width: min(44rem, calc(100vw - 2 * var(--esp-4)));
+  max-height: calc(100dvh - 2 * var(--esp-5));
+  padding: 0;
+  border: 1px solid var(--fio-forte);
+  border-radius: var(--raio-md);
+  background: var(--superficie);
+  color: var(--tinta);
+}
+
+.ajuda::backdrop {
+  background: color-mix(in srgb, var(--tinta) 45%, transparent);
+}
+
+.ajuda__cabecalho {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  padding: var(--esp-3) var(--esp-3) var(--esp-3) var(--esp-5);
+  border-bottom: 1px solid var(--fio);
+  background: var(--superficie);
+}
+
+.ajuda__titulo {
+  font-size: var(--texto-lg);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.ajuda__corpo {
+  display: grid;
+  gap: var(--esp-6);
+  padding: var(--esp-5);
+}
+
+.ajuda__secao {
+  display: grid;
+  gap: var(--esp-3);
+}
+
+.ajuda__passos {
+  display: grid;
+  gap: var(--esp-2);
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+
+.ajuda__lista {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+}
+
+.ajuda__lista > div {
+  display: grid;
+  grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
+  gap: var(--esp-2) var(--esp-4);
+  align-items: baseline;
+}
+
+.ajuda__lista dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-2);
+  font-weight: 700;
+}
+
+/* Operações: símbolo sobre o nome, como nas abas compactas (nomes longos não quebram ao lado do símbolo). */
+.ajuda__lista--operacoes dt {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.ajuda__lista dd {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.ajuda kbd {
+  min-width: 1.75rem;
+  padding: 1px var(--esp-2);
+  border: 1px solid var(--fio-forte);
+  border-bottom-width: 2px;
+  border-radius: var(--raio-sm);
+  background: var(--superficie-afundada);
+  font: 500 var(--texto-sm) / 1.4 var(--fonte-numeros);
+  text-align: center;
+}
+
+@media (max-width: 40rem) {
+  .ajuda__lista > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,5 +1,7 @@
 import FormulaKatex from './FormulaKatex.js';
 
+let proximaLista = 0;
+
 /**
  * Lista dos passos da conta. Passar o mouse (ou o foco do teclado) num passo
  * que se refere a um componente avisa o gráfico para grifar aquele componente.
@@ -15,13 +17,16 @@ export default {
   },
   emits: ['destacar'],
   setup(_, { emit }) {
+    // Prefixo único por lista: o item focável é nomeado pela própria descrição e conta.
+    const prefixo = `passo-${++proximaLista}`;
+    const idDe = (indice, parte) => `${prefixo}-${indice}-${parte}`;
     function entrar(passo) {
       emit('destacar', passo.componente);
     }
     function sair() {
       emit('destacar', null);
     }
-    return { entrar, sair };
+    return { idDe, entrar, sair };
   },
   template: `
     <ol class="passo-a-passo">
@@ -34,6 +39,7 @@ export default {
           'passo-a-passo__item--ativo': passo.componente !== null && passo.componente === destacado,
         }"
         :tabindex="passo.componente !== null ? 0 : undefined"
+        :aria-labelledby="passo.componente !== null ? idDe(indice, 'descricao') + ' ' + idDe(indice, 'conta') : undefined"
         :aria-describedby="passo.componente !== null ? idDica : undefined"
         @mouseenter="entrar(passo)"
         @mouseleave="sair"
@@ -42,8 +48,8 @@ export default {
       >
         <span class="passo-a-passo__numero" aria-hidden="true">{{ indice + 1 }}</span>
         <div class="passo-a-passo__conteudo">
-          <span class="passo-a-passo__descricao">{{ passo.descricao }}</span>
-          <span class="passo-a-passo__conta"><FormulaKatex :latex="passo.latex" /></span>
+          <span :id="idDe(indice, 'descricao')" class="passo-a-passo__descricao">{{ passo.descricao }}</span>
+          <span :id="idDe(indice, 'conta')" class="passo-a-passo__conta" tabindex="-1"><FormulaKatex :latex="passo.latex" /></span>
         </div>
       </li>
     </ol>

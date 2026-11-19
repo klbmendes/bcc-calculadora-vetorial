@@ -3,13 +3,14 @@ import FormulaKatex from './FormulaKatex.js';
 import RespostaGrifada from './RespostaGrifada.js';
 import PassoAPasso from './PassoAPasso.js';
 import AvisoMensagem from './AvisoMensagem.js';
+import TextoMatematico from './TextoMatematico.js';
 import { INTERFACE } from '../config.js';
 import { formatarNumero, formatarTupla } from '../utils/numeros.js';
 
 /** A conta: a operação, a resposta grifada e o passo a passo. */
 export default {
   name: 'PainelResultado',
-  components: { FormulaKatex, RespostaGrifada, PassoAPasso, AvisoMensagem },
+  components: { FormulaKatex, RespostaGrifada, PassoAPasso, AvisoMensagem, TextoMatematico },
   setup() {
     const calc = inject('calculadora');
 
@@ -34,7 +35,7 @@ export default {
       <p class="visualmente-oculto" aria-live="polite" aria-atomic="true">{{ anuncio }}</p>
       <header class="painel-resultado__operacao">
         <h2 id="titulo-operacao" class="painel-resultado__titulo">{{ calc.operacao.value.nome }}</h2>
-        <p class="painel-resultado__descricao">{{ calc.operacao.value.descricao }}</p>
+        <p class="painel-resultado__descricao"><TextoMatematico :texto="calc.operacao.value.descricao" /></p>
         <div class="painel-resultado__formula">
           <FormulaKatex :latex="calc.operacao.value.formulaLatex" />
         </div>
@@ -52,10 +53,14 @@ export default {
 
         <AvisoMensagem v-else-if="calc.erro.value" tipo="erro" titulo="Não foi possível calcular">
           {{ calc.erro.value }}
+          <template #acao>
+            <button type="button" class="botao" @click="calc.recalcular">Tentar de novo</button>
+          </template>
         </AvisoMensagem>
 
         <p v-else-if="!calc.entradaCompleta.value" class="painel-resultado__pendente">
-          Complete os campos destacados para ver a resposta.
+          Para ver a resposta, complete
+          <FormulaKatex :latex="calc.pendencias.value.join(',\\\\ ')" />.
         </p>
 
         <template v-else-if="calc.resultado.value">

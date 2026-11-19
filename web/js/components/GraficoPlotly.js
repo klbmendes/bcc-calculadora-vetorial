@@ -1,10 +1,12 @@
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { carregarPlotly } from '../services/plotly.js';
 import { ajusteDaVista } from '../graficos/teclado.js';
+import { GRAFICO } from '../config.js';
 
 // Sem "responsive": o ResizeObserver abaixo já acompanha o contêiner (inclusive a janela).
 const CONFIG_PLOTLY = Object.freeze({
   displaylogo: false,
+  locale: GRAFICO.locale,
   scrollZoom: true,
   modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d', 'toggleSpikelines', 'resetCameraLastSave3d'],
 });
@@ -31,10 +33,36 @@ export default {
     const estado = ref('carregando');
     let observador = null;
 
+    // O Plotly só anima entre figuras do mesmo tipo: de 2D para 3D (ou para barras) a
+    // transição quebra por dentro, então o gráfico é recriado do zero.
+    let tipoAtual = null;
+    const tipoDaFigura = (figura) => (figura.layout.scene ? 'espaco' : figura.data.some((t) => t.type === 'bar') ? 'barras' : 'plano');
+
     function desenhar() {
-      if (estado.value === 'pronto' && alvo.value) {
-        window.Plotly.react(alvo.value, props.figura.data, props.figura.layout, { ...CONFIG_PLOTLY, ...props.opcoes });
-      }
+      if (estado.value !== 'pronto' || !alvo.value) return;
+      const tipo = tipoDaFigura(props.figura);
+      const metodo = tipo === tipoAtual ? 'react' : 'newPlot';
+      if (metodo === 'newPlot') window.Plotly.purge(alvo.value);
+      tipoAtual = tipo;
+      window.Plotly[metodo](alvo.value, props.figura.data, props.figura.layout, { ...CONFIG_PLOTLY, ...props.opcoes })
+        .then(tornarBarraAcessivel);
+    }
+
+    // A barra do Plotly usa links sem nome e sem foco: viram botões nomeados,
+    // alcançáveis por Tab e acionados por Enter ou espaço.
+    function tornarBarraAcessivel() {
+      alvo.value?.querySelectorAll('.modebar-btn:not([data-acessivel])').forEach((botao) => {
+        botao.setAttribute('role', 'button');
+        botao.setAttribute('aria-label', botao.dataset.title ?? '');
+        botao.setAttribute('tabindex', '0');
+        botao.dataset.acessivel = '';
+        botao.addEventListener('keydown', (evento) => {
+          if (evento.key === 'Enter' || evento.key === ' ') {
+            evento.preventDefault();
+            botao.click();
+          }
+        });
+      });
     }
 
     async function preparar() {

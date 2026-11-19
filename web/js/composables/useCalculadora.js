@@ -146,7 +146,9 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
         return;
       }
       resultado.value = null;
-      erro.value = falha instanceof ErroApi ? falha.message : 'Algo deu errado ao calcular.';
+      erro.value = falha instanceof ErroApi
+        ? falha.message
+        : 'O cálculo não terminou. Tente de novo; se continuar, reinicie o programa Java.';
     } finally {
       if (!sinal.aborted) {
         carregando.value = false;
@@ -172,6 +174,26 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
   calcular();
 
   // ---------- auxiliares ----------
+
+  /** Cópia do estado editável, para desfazer uma ação. */
+  function instantaneo() {
+    return JSON.parse(JSON.stringify(estadoAtual()));
+  }
+
+  function aplicar(estado) {
+    restaurar(estado);
+  }
+
+  /** Componentes que faltam (ou não são número), em LaTeX: a_{2}, b_{1}, k. */
+  const pendencias = computed(() => {
+    const lista = vetoresAtivos.value.flatMap((indice) =>
+      camposInvalidos.value[indice]
+        .map((invalido, componente) => (invalido ? `${nomesVetores.value[indice]}_{${componente + 1}}` : null))
+        .filter(Boolean),
+    );
+    if (escalarInvalido.value) lista.push('k');
+    return lista;
+  });
 
   function estadoAtual() {
     return {
@@ -248,6 +270,10 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
     zerar,
     carregarExemplo,
     restaurar,
+    instantaneo,
+    aplicar,
+    pendencias,
+    recalcular: calcular,
   };
 }
 

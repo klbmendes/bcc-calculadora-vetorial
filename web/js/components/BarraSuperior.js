@@ -1,9 +1,10 @@
 import BotaoTema from './BotaoTema.js';
+import BotaoAjuda from './BotaoAjuda.js';
 
 /** Barra do topo: identidade à esquerda, navegação no centro (slot), tema à direita. */
 export default {
   name: 'BarraSuperior',
-  components: { BotaoTema },
+  components: { BotaoTema, BotaoAjuda },
   props: {
     titulo: { type: String, required: true },
     subtitulo: { type: String, default: '' },
@@ -21,6 +22,7 @@ export default {
         <slot />
       </div>
       <div class="barra-superior__acoes">
+        <BotaoAjuda />
         <BotaoTema />
       </div>
     </header>

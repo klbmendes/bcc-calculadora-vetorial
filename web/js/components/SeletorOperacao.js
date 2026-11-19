@@ -2,9 +2,10 @@ import { ref } from 'vue';
 import FormulaKatex from './FormulaKatex.js';
 
 /**
- * Abas de operação, montadas a partir do catálogo. Operações que não valem na
- * dimensão atual continuam visíveis, mas desabilitadas e com o motivo no título.
- * Setas do teclado navegam entre as abas (padrão WAI-ARIA de tablist).
+ * Escolha da operação, montada a partir do catálogo. É um grupo de opções (radiogroup):
+ * escolher uma operação muda a tela inteira, não um painel. Operações que não valem na
+ * dimensão atual continuam visíveis e clicáveis, com o motivo à vista.
+ * Setas percorrem as opções; Alt+1…n escolhe pela posição.
  */
 export default {
   name: 'SeletorOperacao',
@@ -18,14 +19,8 @@ export default {
   setup(props, { emit }) {
     const abas = ref([]);
 
-    function motivo(operacao) {
-      return props.disponivel(operacao)
-        ? operacao.descricao
-        : `Disponível apenas em dimensão ${operacao.dimensaoExigida}.`;
-    }
-
     function navegar(evento, indiceAtual) {
-      const passo = { ArrowRight: 1, ArrowLeft: -1 }[evento.key];
+      const passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[evento.key];
       if (!passo) {
         return;
       }
@@ -36,22 +31,21 @@ export default {
       abas.value[proximo]?.focus();
     }
 
-    return { abas, motivo, navegar };
+    return { abas, navegar };
   },
   template: `
-    <div class="seletor-operacao" role="tablist" aria-label="Operação">
+    <div class="seletor-operacao" role="radiogroup" aria-label="Operação">
       <button
         v-for="(operacao, indice) in operacoes"
         :key="operacao.id"
         :ref="(el) => (abas[indice] = el)"
         type="button"
-        role="tab"
+        role="radio"
         class="seletor-operacao__aba"
         :class="{ 'seletor-operacao__aba--indisponivel': !disponivel(operacao) }"
-        :aria-selected="operacao.id === selecionada"
-        aria-controls="area-trabalho"
+        :aria-checked="operacao.id === selecionada"
+        :aria-keyshortcuts="'Alt+' + (indice + 1)"
         :tabindex="operacao.id === selecionada ? 0 : -1"
-        :title="motivo(operacao)"
         @click="$emit('selecionar', operacao.id)"
         @keydown="navegar($event, indice)"
       >
