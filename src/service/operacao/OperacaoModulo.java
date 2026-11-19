@@ -16,10 +16,12 @@ public class OperacaoModulo extends OperacaoBase {
                 "Módulo",
                 "\\lVert\\vec{a}\\rVert",
                 "\\lVert\\vec{a}\\rVert = \\sqrt{a_1^2 + \\dots + a_n^2}",
-                "Comprimento do vetor A: raiz da soma dos quadrados dos componentes.",
+                "Comprimento de $\\vec{a}$: raiz da soma dos quadrados dos componentes.",
                 1,
                 false,
-                TipoResultado.ESCALAR));
+                TipoResultado.ESCALAR,
+                TipoConstrucao.CATETOS,
+                "É o comprimento da seta $\\vec{a}$: pelo teorema de Pitágoras, a hipotenusa dos catetos formados pelos componentes."));
     }
 
     @Override

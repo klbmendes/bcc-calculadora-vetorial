@@ -14,10 +14,12 @@ public class OperacaoMultiplicacaoEscalar extends OperacaoBase {
                 "Multiplicação por escalar",
                 "k\\,\\vec{a}",
                 "k\\,\\vec{a} = (k\\,a_1;\\ \\dots;\\ k\\,a_n)",
-                "Multiplica cada componente de A pelo escalar k.",
+                "Multiplica cada componente de $\\vec{a}$ pelo escalar $k$.",
                 1,
                 true,
-                TipoResultado.VETOR));
+                TipoResultado.VETOR,
+                TipoConstrucao.ESCALA,
+                "$k\\,\\vec{a}$ fica na mesma reta de $\\vec{a}$: estica quando $|k| > 1$, encolhe quando $|k| < 1$ e inverte o sentido quando $k < 0$."));
     }
 
     @Override

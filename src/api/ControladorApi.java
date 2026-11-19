@@ -77,6 +77,8 @@ public class ControladorApi implements HttpHandler {
             item.put("usaEscalar", operacao.usaEscalar());
             item.put("tipoResultado", operacao.tipoResultado().chave());
             item.put("dimensaoExigida", operacao.dimensaoExigida());
+            item.put("construcao", operacao.construcao().chave());
+            item.put("explicacao", operacao.explicacao());
             operacoes.add(item);
         }
 

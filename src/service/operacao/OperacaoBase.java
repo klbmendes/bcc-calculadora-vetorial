@@ -19,6 +19,8 @@ public abstract class OperacaoBase implements Operacao {
     private final int quantidadeVetores;
     private final boolean usaEscalar;
     private final TipoResultado tipoResultado;
+    private final TipoConstrucao construcao;
+    private final String explicacao;
 
     protected OperacaoBase(CalculadoraVetorial calculadora, Metadados metadados) {
         this.calculadora = calculadora;
@@ -30,6 +32,8 @@ public abstract class OperacaoBase implements Operacao {
         this.quantidadeVetores = metadados.quantidadeVetores();
         this.usaEscalar = metadados.usaEscalar();
         this.tipoResultado = metadados.tipoResultado();
+        this.construcao = metadados.construcao();
+        this.explicacao = metadados.explicacao();
     }
 
     /** Metadados de apresentação de uma operação. */
@@ -41,7 +45,9 @@ public abstract class OperacaoBase implements Operacao {
             String descricao,
             int quantidadeVetores,
             boolean usaEscalar,
-            TipoResultado tipoResultado) {
+            TipoResultado tipoResultado,
+            TipoConstrucao construcao,
+            String explicacao) {
     }
 
     @Override
@@ -102,6 +108,16 @@ public abstract class OperacaoBase implements Operacao {
     @Override
     public TipoResultado tipoResultado() {
         return tipoResultado;
+    }
+
+    @Override
+    public TipoConstrucao construcao() {
+        return construcao;
+    }
+
+    @Override
+    public String explicacao() {
+        return explicacao;
     }
 
     @Override

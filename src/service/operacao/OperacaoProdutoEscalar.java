@@ -19,7 +19,9 @@ public class OperacaoProdutoEscalar extends OperacaoBase {
                 "Soma dos produtos dos componentes correspondentes; o resultado é um número.",
                 2,
                 false,
-                TipoResultado.ESCALAR));
+                TipoResultado.ESCALAR,
+                TipoConstrucao.PROJECAO,
+                "Mede quanto $\\vec{b}$ anda na direção de $\\vec{a}$: $\\lVert\\vec{a}\\rVert$ vezes a sombra (projeção) de $\\vec{b}$ sobre $\\vec{a}$, ou $\\lVert\\vec{a}\\rVert\\,\\lVert\\vec{b}\\rVert\\cos\\theta$. Dá zero quando os vetores são perpendiculares."));
     }
 
     @Override
@@ -42,8 +44,31 @@ public class OperacaoProdutoEscalar extends OperacaoBase {
                 .mapToObj(i -> i == 0 ? Latex.numero(produtos[i]) : Latex.operando(produtos[i]))
                 .collect(Collectors.joining(" + "));
         passos.add(Passo.geral("Soma dos produtos", soma + " = " + Latex.numero(resultado)));
+        passos.addAll(passosDoAngulo(a, b, resultado));
 
         String expressao = Latex.vetor(0) + " \\cdot " + Latex.vetor(1) + " = " + Latex.numero(resultado);
         return ResultadoOperacao.deEscalar(resultado, expressao, passos);
+    }
+
+    /**
+     * O ângulo que o gráfico desenha também vira conta: cos θ = a·b / (|a| |b|).
+     * Sem passos quando um dos vetores é nulo (não há ângulo definido).
+     */
+    private List<Passo> passosDoAngulo(Vetor a, Vetor b, double produto) {
+        double moduloA = calculadora.modulo(a);
+        double moduloB = calculadora.modulo(b);
+        if (moduloA == 0 || moduloB == 0) {
+            return List.of();
+        }
+        double cosseno = Math.max(-1, Math.min(1, produto / (moduloA * moduloB)));
+        long graus = Math.round(Math.toDegrees(Math.acos(cosseno)));
+        String normas = "\\lVert " + Latex.vetor(0) + " \\rVert\\,\\lVert " + Latex.vetor(1) + " \\rVert";
+        String fracao = "\\frac{" + Latex.vetor(0) + " \\cdot " + Latex.vetor(1) + "}{" + normas + "}"
+                + " = \\frac{" + Latex.numero(produto) + "}{" + Latex.numero(moduloA) + " \\cdot " + Latex.numero(moduloB) + "}";
+        return List.of(
+                Passo.geral("Cosseno do ângulo entre os vetores",
+                        "\\cos\\theta = " + fracao + Latex.relacao(cosseno) + Latex.numero(cosseno)),
+                Passo.geral("Ângulo, o mesmo θ do gráfico",
+                        "\\theta = \\arccos(" + Latex.numero(cosseno) + ") \\approx " + graus + "^\\circ"));
     }
 }

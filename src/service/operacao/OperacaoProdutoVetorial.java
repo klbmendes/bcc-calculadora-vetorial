@@ -14,10 +14,12 @@ public class OperacaoProdutoVetorial extends OperacaoBase {
                 "Produto vetorial",
                 "\\vec{a} \\times \\vec{b}",
                 "\\vec{a} \\times \\vec{b} = (a_2 b_3 - a_3 b_2;\\ a_3 b_1 - a_1 b_3;\\ a_1 b_2 - a_2 b_1)",
-                "Vetor perpendicular a A e a B; só existe em três dimensões.",
+                "Vetor perpendicular a $\\vec{a}$ e a $\\vec{b}$; só existe em $\\mathbb{R}^3$.",
                 2,
                 false,
-                TipoResultado.VETOR));
+                TipoResultado.VETOR,
+                TipoConstrucao.PERPENDICULAR,
+                "Perpendicular ao plano de $\\vec{a}$ e $\\vec{b}$, com comprimento igual à área do paralelogramo que eles formam; o sentido segue a regra da mão direita."));
     }
 
     @Override

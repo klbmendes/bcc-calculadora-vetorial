@@ -25,6 +25,12 @@ public interface Operacao {
 
     TipoResultado tipoResultado();
 
+    /** Construção geométrica que o gráfico desenha para explicar a operação. */
+    TipoConstrucao construcao();
+
+    /** O que a operação significa geometricamente, em uma ou duas frases. */
+    String explicacao();
+
     /** Dimensão obrigatória dos vetores, ou null quando qualquer dimensão serve. */
     Integer dimensaoExigida();
 

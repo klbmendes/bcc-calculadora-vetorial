@@ -11,10 +11,12 @@ public class OperacaoSoma extends OperacaoComponenteAComponente {
                 "Soma",
                 "\\vec{a} + \\vec{b}",
                 "\\vec{a} +\\vec{b} = (a_1 + b_1;\\ \\dots;\\ a_n + b_n)",
-                "Soma os componentes correspondentes dos dois vetores.",
+                "Soma os componentes correspondentes de $\\vec{a}$ e $\\vec{b}$.",
                 2,
                 false,
-                TipoResultado.VETOR), "+");
+                TipoResultado.VETOR,
+                TipoConstrucao.PARALELOGRAMO,
+                "Coloque $\\vec{b}$ na ponta de $\\vec{a}$: a soma vai da origem até a nova ponta. É a diagonal do paralelogramo formado por $\\vec{a}$ e $\\vec{b}$."), "+");
     }
 
     @Override
