@@ -1,0 +1,120 @@
+.seletor-operacao {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--raio-md);
+  background: var(--superficie-afundada);
+}
+
+.seletor-operacao__aba {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--altura-sm);
+  padding: 0 var(--esp-3);
+  border: 0;
+  border-radius: var(--raio-sm);
+  background: transparent;
+  color: var(--tinta-suave);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--duracao-rapida), color var(--duracao-rapida);
+}
+
+.seletor-operacao__aba:hover {
+  color: var(--tinta);
+}
+
+.seletor-operacao__aba[aria-selected="true"] {
+  background: var(--tinta);
+  color: var(--superficie);
+  font-weight: 700;
+}
+
+.seletor-operacao__simbolo {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  color: var(--tinta-fraca);
+}
+
+.seletor-operacao__aba[aria-selected="true"] .seletor-operacao__simbolo {
+  color: var(--superficie);
+}
+
+/* Indisponível na dimensão atual: continua legível e clicável, com o motivo à vista. */
+.seletor-operacao__aba--indisponivel {
+  color: var(--tinta-fraca);
+  outline: 1px dashed var(--fio-forte);
+  outline-offset: -4px;
+}
+
+.seletor-operacao__aba--indisponivel[aria-selected="true"] {
+  outline-color: color-mix(in srgb, var(--superficie) 45%, transparent);
+}
+
+.seletor-operacao__restricao {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--superficie-elevada);
+  color: var(--tinta-suave);
+  font-size: var(--texto-xs);
+  font-weight: 500;
+}
+
+.seletor-operacao__aba[aria-selected="true"] .seletor-operacao__restricao {
+  background: color-mix(in srgb, var(--superficie) 18%, transparent);
+  color: var(--superficie);
+}
+
+.seletor-operacao__aba:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* Em larguras intermediárias só a aba ativa mostra o nome; as outras ficam com o símbolo. */
+@media (max-width: 82rem) and (min-width: 75.01rem) {
+  .seletor-operacao__aba:not([aria-selected="true"]) .seletor-operacao__nome {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Tablet e celular: todas as operações visíveis numa grade, sem rolagem escondida
+   (uma linha no tablet, 3 × 2 no celular). */
+@media (max-width: 75rem) {
+  .seletor-operacao {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    width: 100%;
+  }
+
+  .seletor-operacao__aba {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: var(--altura-xl);
+    padding: var(--esp-1) var(--esp-2);
+    white-space: normal;
+    text-align: center;
+    font-size: var(--texto-xs);
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: 48rem) {
+  .seletor-operacao {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Toque: alvos de pelo menos 44px (no tablet e no celular as abas já têm 56px). */
+@media (pointer: coarse) {
+  .seletor-operacao__aba {
+    min-height: var(--altura-md);
+  }
+}

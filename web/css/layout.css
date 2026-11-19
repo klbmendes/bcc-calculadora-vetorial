@@ -1,0 +1,128 @@
+/*
+ * Estrutura da tela: barra superior + três áreas de trabalho.
+ * O gráfico fica com a maior área; entradas à esquerda, conta à direita.
+ */
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  min-height: 100dvh;
+}
+
+.area-trabalho {
+  display: grid;
+  grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr) minmax(21rem, 26rem);
+  grid-template-areas: "entradas grafico resultado";
+  min-height: 0;
+  height: calc(100dvh - var(--altura-barra));
+}
+
+.area-trabalho > * {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.area-entradas {
+  grid-area: entradas;
+  border-right: 1px solid var(--fio);
+  background: var(--superficie);
+}
+
+.area-grafico {
+  grid-area: grafico;
+  overflow: hidden;
+}
+
+.area-resultado {
+  grid-area: resultado;
+  border-left: 1px solid var(--fio);
+  background: var(--superficie);
+}
+
+/* Telas médias: a conta desce para baixo do gráfico. */
+@media (max-width: 75rem) {
+  .area-trabalho {
+    grid-template-columns: minmax(17rem, 20rem) minmax(0, 1fr);
+    grid-template-rows: minmax(26rem, 1fr) auto;
+    grid-template-areas:
+      "entradas grafico"
+      "entradas resultado";
+    height: auto;
+    min-height: calc(100dvh - var(--altura-barra));
+  }
+
+  .area-entradas {
+    grid-row: 1 / span 2;
+  }
+
+  .area-resultado {
+    border-left: 0;
+    border-top: 1px solid var(--fio);
+  }
+
+  .area-trabalho > * {
+    overflow: visible;
+  }
+}
+
+/* Celular: uma coluna — entradas, conta, gráfico. */
+@media (max-width: 48rem) {
+  .area-trabalho {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "entradas"
+      "resultado"
+      "grafico";
+    align-content: start;
+  }
+
+  .area-entradas {
+    grid-row: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--fio);
+  }
+
+  .area-grafico {
+    min-height: 26rem;
+  }
+}
+
+/* A coluna da conta reúne resposta e histórico; no celular eles viram áreas separadas
+   para que o gráfico venha logo depois da conta. */
+.area-resultado {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 48rem) {
+  .area-trabalho {
+    grid-template-areas:
+      "entradas"
+      "resultado"
+      "grafico"
+      "historico";
+  }
+
+  .area-resultado {
+    display: contents;
+  }
+
+  .painel-resultado {
+    grid-area: resultado;
+    background: var(--superficie);
+    border-bottom: 1px solid var(--fio);
+  }
+
+  .historico {
+    grid-area: historico;
+    background: var(--superficie);
+  }
+}
+
+/* Tablet com toque: a coluna de entradas alarga para caber três campos com o botão ±. */
+@media (max-width: 75rem) and (min-width: 48.01rem) and (pointer: coarse) {
+  .area-trabalho {
+    grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
+  }
+}

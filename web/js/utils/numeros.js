@@ -1,0 +1,58 @@
+import { INTERFACE } from '../config.js';
+
+const formatador = new Intl.NumberFormat(INTERFACE.locale, {
+  maximumFractionDigits: INTERFACE.casasDecimais,
+});
+const formatadorCientifico = new Intl.NumberFormat(INTERFACE.locale, {
+  notation: 'scientific',
+  maximumFractionDigits: INTERFACE.casasDecimais,
+});
+
+/** Converte o texto digitado em número. Aceita vírgula ou ponto decimal e o menos tipográfico (−). */
+export function lerNumero(texto) {
+  const normalizado = String(texto ?? '')
+    .replace(/\s/g, '')
+    .replace(/[−–]/g, '-')
+    .replace(',', '.');
+  if (normalizado === '' || normalizado === '-' || normalizado === '.') {
+    return null;
+  }
+  const numero = Number(normalizado);
+  return Number.isFinite(numero) ? numero : null;
+}
+
+/** Formata um número para exibição (pt-BR), sem "-0"; valores enormes em notação científica. */
+export function formatarNumero(numero) {
+  if (Math.abs(numero) >= INTERFACE.limiteNotacaoCientifica) {
+    return formatadorCientifico.format(numero);
+  }
+  return formatador.format(Object.is(numero, -0) ? 0 : numero);
+}
+
+/** Troca o sinal do texto de um campo, sem mexer no resto do que foi digitado. */
+export function alternarSinal(texto) {
+  const valor = String(texto ?? '').trim();
+  return /^[-−]/.test(valor) ? valor.slice(1) : `-${valor}`;
+}
+
+/** Converte um número de volta para o texto de um campo editável. */
+export function numeroParaCampo(numero) {
+  return formatarNumero(numero).replace(/\./g, '');
+}
+
+/** Tupla em LaTeX com vírgula decimal e ponto e vírgula entre componentes. */
+export function latexTupla(valores) {
+  const componentes = valores.map(latexNumero);
+  return `\\left(${componentes.join(';\\ ')}\\right)`;
+}
+
+/** Número em LaTeX: vírgula decimal e, se for enorme, "× 10^n" no lugar do "E". */
+function latexNumero(valor) {
+  const [mantissa, expoente] = formatarNumero(valor).split('E');
+  const texto = mantissa.replace(',', '{,}');
+  return expoente === undefined ? texto : `${texto} \\times 10^{${expoente}}`;
+}
+
+export function formatarTupla(valores) {
+  return `(${valores.map(formatarNumero).join('; ')})`;
+}

@@ -1,0 +1,156 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 400 var(--texto-md) / 1.5 var(--fonte-ui);
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--vetor-0);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ol, ul {
+  margin: 0;
+}
+
+ol, ul {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: var(--marca-texto-forte);
+  color: var(--sobre-marca-texto);
+}
+
+:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fio-forte) transparent;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Textos que dependem do tipo de entrada (mouse ou toque). */
+.so-toque {
+  display: none;
+}
+
+@media (hover: none) {
+  .so-ponteiro {
+    display: none;
+  }
+
+  .so-toque {
+    display: inline;
+  }
+}
+
+/* Rótulo de seção: pequeno, peso alto, sem caixa alta forçada. */
+.rotulo-secao {
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+/* Botão secundário padrão da interface. */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: var(--altura-md);
+  padding: 0 var(--esp-4);
+  border: 1px solid var(--fio-forte);
+  border-radius: var(--raio-sm);
+  background: var(--superficie);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  transition: background-color var(--duracao-rapida), border-color var(--duracao-rapida);
+}
+
+.botao:hover:not(:disabled) {
+  border-color: var(--tinta-fraca);
+  background: var(--superficie-elevada);
+}
+
+.botao:disabled {
+  border-color: var(--fio);
+  background: var(--superficie-afundada);
+  color: var(--tinta-fraca);
+}
+
+.botao--icone {
+  width: var(--altura-md);
+  padding: 0;
+}
+
+.botao--discreto {
+  border-color: transparent;
+  background: transparent;
+  color: var(--tinta-suave);
+}
+
+.botao--discreto:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--tinta);
+}
+
+.botao svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
+/* KaTeX herda a cor da tinta e não quebra o layout em fórmulas longas. */
+.katex {
+  font-size: var(--escala-katex);
+}
+
+.katex-display {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

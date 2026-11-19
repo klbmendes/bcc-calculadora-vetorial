@@ -1,0 +1,253 @@
+.painel-resultado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+  padding: var(--esp-5);
+}
+
+/* ---------- Operação ---------- */
+
+.painel-resultado__titulo {
+  font-size: var(--texto-lg);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.painel-resultado__descricao {
+  margin-top: var(--esp-1);
+  font-size: var(--texto-sm);
+  color: var(--tinta-suave);
+  max-width: 42ch;
+}
+
+.painel-resultado__formula {
+  margin-top: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--raio-sm);
+  background: var(--superficie-afundada);
+  color: var(--tinta-suave);
+  font-size: var(--texto-sm);
+  overflow-x: auto;
+}
+
+/* ---------- Resposta ---------- */
+
+.painel-resultado__resposta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+  transition: opacity var(--duracao-rapida);
+}
+
+.painel-resultado__resposta--atualizando {
+  opacity: 0.6;
+}
+
+.painel-resultado__pendente {
+  padding: var(--esp-4);
+  border: 1px dashed var(--fio-forte);
+  border-radius: var(--raio-sm);
+  font-size: var(--texto-sm);
+  color: var(--tinta-suave);
+}
+
+.painel-resultado__calculando {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.painel-resultado__esqueleto {
+  display: block;
+  height: 1.25rem;
+  border-radius: var(--raio-sm);
+  background: var(--superficie-elevada);
+  animation: pulsar 1.2s ease-in-out infinite alternate;
+}
+
+.painel-resultado__esqueleto--resposta {
+  width: 75%;
+  height: var(--altura-md);
+  margin-bottom: var(--esp-3);
+}
+
+@keyframes pulsar {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+.resposta {
+  font-size: var(--texto-xl);
+  line-height: 1.3;
+  overflow-x: auto;
+  padding-block: var(--esp-1);
+}
+
+/* Assinatura: o grifo de marca-texto, desenhado da esquerda para a direita. */
+.resposta__grifo,
+.passo-a-passo__item--ativo .passo-a-passo__conta {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+
+.resposta__grifo {
+  padding: 0 0.15em;
+}
+
+.resposta__grifo::before,
+.passo-a-passo__item--ativo .passo-a-passo__conta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 48% -0.12em 0.02em -0.12em;
+  border-radius: 0.2em 0.35em 0.25em 0.3em;
+  background: var(--marca-texto);
+  transform: rotate(-0.6deg);
+  animation: grifar var(--duracao-grifo) var(--curva-saida) both;
+}
+
+@keyframes grifar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---------- Passo a passo ---------- */
+
+.painel-resultado__passos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.passo-a-passo {
+  border-top: 1px solid var(--fio);
+}
+
+.passo-a-passo__item {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-2);
+  border-bottom: 1px solid var(--fio);
+  transition: background-color var(--duracao-rapida);
+}
+
+.passo-a-passo__item--ligado:hover,
+.passo-a-passo__item--ligado:focus-visible {
+  background: var(--superficie-elevada);
+}
+
+.passo-a-passo__item:focus-visible {
+  outline-offset: -2px;
+}
+
+.passo-a-passo__numero {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 1px;
+  border-radius: 50%;
+  font-family: var(--fonte-numeros);
+  font-size: var(--texto-xs);
+  color: var(--tinta-fraca);
+  background: var(--superficie-elevada);
+  transition: background-color var(--duracao-rapida), color var(--duracao-rapida);
+}
+
+.passo-a-passo__item--ativo .passo-a-passo__numero {
+  background: var(--marca-texto-forte);
+  color: var(--sobre-marca-texto);
+}
+
+.passo-a-passo__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.passo-a-passo__descricao {
+  font-size: var(--texto-xs);
+  color: var(--tinta-fraca);
+}
+
+.passo-a-passo__conta {
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: var(--texto-md);
+}
+
+.painel-resultado__dica {
+  font-size: var(--texto-xs);
+  color: var(--tinta-fraca);
+}
+
+/* ---------- Avisos ---------- */
+
+.aviso {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border-radius: var(--raio-md);
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.aviso--erro {
+  color: var(--erro);
+  background: var(--erro-fundo);
+}
+
+.aviso--aviso {
+  color: var(--aviso);
+  background: var(--aviso-fundo);
+}
+
+.aviso__icone {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 2px;
+}
+
+.aviso__titulo {
+  font-weight: 700;
+}
+
+.aviso__texto {
+  margin-top: var(--esp-1);
+  font-size: var(--texto-sm);
+  color: var(--tinta);
+}
+
+.aviso__acao {
+  margin-top: var(--esp-3);
+}
+
+.tela-inicial {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--esp-5);
+}
+
+.tela-inicial__carregando {
+  color: var(--tinta-suave);
+}
+
+/* Tema escuro: o grifo vira um traço luminoso sob o texto, não uma faixa opaca. */
+[data-tema="escuro"] .resposta__grifo::before,
+[data-tema="escuro"] .passo-a-passo__item--ativo .passo-a-passo__conta::before {
+  inset: 80% -0.12em -0.02em -0.12em;
+  background: var(--marca-texto-forte);
+}

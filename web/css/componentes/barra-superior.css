@@ -1,0 +1,66 @@
+.barra-superior {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "marca navegacao acoes";
+  align-items: center;
+  gap: var(--esp-5);
+  min-height: var(--altura-barra);
+  padding: 0 var(--esp-5);
+  background: var(--superficie);
+  border-bottom: 1px solid var(--fio);
+}
+
+.barra-superior__marca {
+  grid-area: marca;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.barra-superior__marca img {
+  display: block;
+  border-radius: var(--raio-sm);
+}
+
+.barra-superior__titulo {
+  font-size: var(--texto-md);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.barra-superior__subtitulo {
+  font-size: var(--texto-xs);
+  color: var(--tinta-fraca);
+  line-height: 1.2;
+}
+
+.barra-superior__navegacao {
+  grid-area: navegacao;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.barra-superior__acoes {
+  grid-area: acoes;
+}
+
+@media (max-width: 75rem) {
+  .barra-superior {
+    position: static;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "marca acoes"
+      "navegacao navegacao";
+    row-gap: var(--esp-2);
+    padding-block: var(--esp-2) var(--esp-3);
+  }
+
+  .barra-superior__navegacao {
+    justify-content: flex-start;
+  }
+}

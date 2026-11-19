@@ -1,0 +1,195 @@
+.painel-grafico {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--papel);
+}
+
+.painel-grafico__cabecalho {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "titulo legenda acao";
+  align-items: center;
+  gap: var(--esp-3) var(--esp-5);
+  padding: var(--esp-4) var(--esp-5);
+}
+
+.painel-grafico__titulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-2);
+  font-size: var(--texto-lg);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.painel-grafico__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2) var(--esp-5);
+  font-size: var(--texto-sm);
+}
+
+.painel-grafico__legenda li {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  color: var(--cor-serie);
+}
+
+.painel-grafico__amostra {
+  width: 1.125rem;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--cor-serie);
+}
+
+.painel-grafico__titulo {
+  grid-area: titulo;
+}
+
+.painel-grafico__legenda {
+  grid-area: legenda;
+}
+
+.painel-grafico__cabecalho .botao {
+  grid-area: acao;
+}
+
+@media (max-width: 62rem) {
+  .painel-grafico__cabecalho {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "titulo acao"
+      "legenda legenda";
+  }
+}
+
+.painel-grafico__tela {
+  position: relative;
+  min-height: 0;
+  margin: 0 var(--esp-5);
+  border: 1px solid var(--fio);
+  border-radius: var(--raio-md);
+  background: var(--papel-grafico);
+  overflow: hidden;
+}
+
+.grafico-plotly {
+  position: absolute;
+  inset: 0;
+}
+
+.painel-grafico__vazio {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: var(--esp-6);
+  color: var(--tinta-fraca);
+  text-align: center;
+}
+
+.painel-grafico__rodape {
+  padding: var(--esp-3) var(--esp-5) var(--esp-4);
+  font-size: var(--texto-xs);
+  color: var(--tinta-fraca);
+}
+
+/* Barra de ferramentas do Plotly na paleta da interface. */
+.painel-grafico .modebar-btn path {
+  fill: var(--tinta-fraca) !important;
+}
+
+.painel-grafico .modebar-btn:hover path,
+.painel-grafico .modebar-btn.active path {
+  fill: var(--tinta) !important;
+}
+
+.painel-grafico .modebar {
+  background: transparent !important;
+}
+
+@media (max-width: 75rem) {
+  .painel-grafico__tela {
+    min-height: 26rem;
+  }
+}
+
+/* ---------- Toque: o gráfico só captura o dedo depois de "Explorar" ---------- */
+
+.painel-grafico__explorar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--esp-4);
+  border: 0;
+  background: transparent;
+}
+
+.painel-grafico__selo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--altura-md);
+  padding: 0 var(--esp-4);
+  border: 1px solid var(--fio-forte);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+}
+
+.painel-grafico__selo svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.painel-grafico__explorar:focus-visible {
+  outline-offset: -4px;
+}
+
+.painel-grafico__concluir {
+  position: absolute;
+  bottom: var(--esp-4);
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* Enquanto explora, a moldura acende na cor do foco: o dedo agora move o gráfico. */
+.painel-grafico__tela--explorando {
+  outline: 2px solid var(--foco);
+  outline-offset: -1px;
+}
+
+.painel-grafico__falha {
+  align-content: center;
+  gap: var(--esp-4);
+  max-width: 34ch;
+  margin-inline: auto;
+}
+
+/* Teclado: o gráfico recebe foco e mostra as teclas só enquanto está focado. */
+.grafico-plotly:focus-visible {
+  outline-offset: -3px;
+}
+
+.grafico-plotly__teclas {
+  position: absolute;
+  left: var(--esp-3);
+  bottom: var(--esp-3);
+  max-width: calc(100% - 2 * var(--esp-3));
+  padding: var(--esp-1) var(--esp-3);
+  border: 1px solid var(--fio-forte);
+  border-radius: var(--raio-sm);
+  background: var(--superficie);
+  color: var(--tinta-suave);
+  font-size: var(--texto-xs);
+  pointer-events: none;
+  clip-path: inset(50%);
+}
+
+.grafico-plotly:focus-visible ~ .grafico-plotly__teclas {
+  clip-path: none;
+}
