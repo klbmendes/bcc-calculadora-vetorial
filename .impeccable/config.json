@@ -38,6 +38,25 @@
         ],
         "createdAt": "2026-10-12T17:53:34.828Z",
         "reason": "Falso positivo: o HTML estático está vazio (Vue monta tudo) e o espaçamento usa gap com a escala esp-1..esp-6."
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "web/css/componentes/apoio.css"
+        ],
+        "createdAt": "2026-11-19T02:14:04.112Z",
+        "reason": "Teclas <kbd> da ajuda: borda neutra de 1px com base de 2px na mesma cor (relevo de tecla), não faixa de acento."
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "web/index.html",
+          "web/css/componentes/grafico.css"
+        ],
+        "createdAt": "2026-11-19T02:14:04.112Z",
+        "reason": "Amostra tracejada da legenda do vetor pendente: o tracejado significa \"incompleto\", não é decoração de superfície."
       }
     ]
   }
