@@ -1,0 +1,57 @@
+/* Cabeçalho da folha: nome do app e duas palavras de ação. Sem ícones nem abas. */
+.barra-superior {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  min-height: var(--altura-barra);
+  padding: 0 var(--esp-5);
+  background: var(--superficie);
+  border-bottom: 1px solid var(--fio);
+}
+
+.barra-superior__marca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--esp-3);
+  font-size: var(--texto-md);
+  font-weight: 400;
+}
+
+.barra-superior__titulo {
+  white-space: nowrap;
+  font-size: var(--texto-md);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.barra-superior__subtitulo {
+  font-size: var(--texto-sm);
+  color: var(--tinta-fraca);
+}
+
+.barra-superior__acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-5);
+}
+
+@media (max-width: 48rem) {
+  .barra-superior {
+    position: static;
+    padding-inline: var(--esp-4);
+  }
+
+  .barra-superior__subtitulo,
+  .barra-superior__extra {
+    display: none;
+  }
+
+  .barra-superior__acoes {
+    gap: var(--esp-4);
+  }
+}

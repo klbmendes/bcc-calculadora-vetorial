@@ -3,6 +3,8 @@ import model.Vetor;
 
 public class CalculadoraVetorial {
 
+    public static final int DIMENSAO_PRODUTO_VETORIAL = 3;
+
     public Vetor somar(Vetor a, Vetor b) {
 
         verificarDimensao(a, b);
@@ -66,9 +68,11 @@ public class CalculadoraVetorial {
 
     public Vetor produtoVetorial(Vetor a, Vetor b) {
 
-        if (a.dimensao() != 3 || b.dimensao() != 3) {
+        if (a.dimensao() != DIMENSAO_PRODUTO_VETORIAL
+                || b.dimensao() != DIMENSAO_PRODUTO_VETORIAL) {
             throw new IllegalArgumentException(
-                "Produto vetorial exige vetores de dimensão 3."
+                "Produto vetorial exige vetores de dimensão "
+                + DIMENSAO_PRODUTO_VETORIAL + "."
             );
         }
 

@@ -1,0 +1,120 @@
+/*
+ * Tokens de design. Claro = folha de caderno; escuro = lousa azul-noite.
+ * As "canetas" identificam cada vetor em toda a interface e no gráfico.
+ *
+ * O tema efetivo vem sempre em data-tema no <html> (js/tema-inicial.js resolve
+ * "seguir o sistema"), então cada valor escuro é definido uma única vez.
+ */
+:root {
+  color-scheme: light;
+
+  /* Superfícies */
+  --papel: #F4F6F9;
+  --superficie: #FFFFFF;
+  --superficie-afundada: #EEF1F6;
+  --superficie-elevada: #E6EAF0;
+  --papel-grafico: #FFFFFF;
+  --grade: #E1EAF4;
+  --grade-forte: #C3D5E8;
+  /* Folha pautada: as colunas da conta e da solução são escritas como no caderno. */
+  --pauta: #D6E3F0;
+  --margem: #E6A7A7;
+  --linha: 2rem;
+  --margem-folha: 2.5rem;
+
+  /* Tinta */
+  --tinta: #161D2B;
+  --tinta-suave: #4A5468;
+  --tinta-fraca: #5C6579;
+  --fio: #DDE2EA;
+  --fio-forte: #C5CCD8;
+
+  /* Canetas (vetores): azul, verde, roxa, grafite; o resultado usa a vermelha */
+  --vetor-0: #2747C4;
+  --vetor-1: #0F7F55;
+  --vetor-2: #8238B0;
+  --vetor-3: #57514B;
+  --resultado: #C9303D;
+  --marca-texto: #FCE45C;
+  --marca-texto-forte: #F2CF1D;
+  --sobre-marca-texto: #161D2B;
+  --opacidade-grifo-grafico: 0.7;
+
+  /* Estados (o erro é carmim-framboesa, distinto da caneta vermelha do resultado) */
+  --erro: #9C1C55;
+  --erro-fundo: #FBEAF1;
+  --aviso: #8A5A00;
+  --aviso-fundo: #FFF4D6;
+  --foco: #2747C4;
+
+  /* Tipografia */
+  --fonte-ui: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --fonte-numeros: "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", monospace;
+  --texto-xs: 0.8125rem;
+  --texto-sm: 0.9375rem;
+  --texto-md: 1.0625rem;
+  --texto-numero: 1.25rem;
+  --texto-lg: 1.375rem;
+  --texto-xl: clamp(1.75rem, 1.2rem + 1.4vw, 2.5rem);
+  --escala-katex: 1.08em;
+
+  /* Espaçamento (escala de 4px) */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+
+  /* Alturas de controle */
+  --altura-xs: 2.25rem;
+  --altura-sm: 2.5rem;
+  --altura-md: 2.75rem;
+  --altura-lg: 3rem;
+  --altura-xl: 3.5rem;
+  --altura-barra: 3.75rem;
+
+  /* Forma e movimento */
+  --raio-sm: 6px;
+  --raio-md: 10px;
+  --curva-saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --duracao-rapida: 140ms;
+  --duracao-grifo: 520ms;
+}
+
+/* No toque, a pauta fica mais espaçada: cada linha é um alvo de pelo menos 44px. */
+@media (pointer: coarse) {
+  :root {
+    --linha: var(--altura-md);
+  }
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --papel: #0F141D;
+  --superficie: #151C28;
+  --superficie-afundada: #0B1018;
+  --superficie-elevada: #232D3D;
+  --papel-grafico: #121A26;
+  --grade: #1C2635;
+  --grade-forte: #2A384C;
+  --pauta: #1F2A3A;
+  --margem: #6B3440;
+  --tinta: #E9EDF4;
+  --tinta-suave: #B0BACB;
+  --tinta-fraca: #8C97AA;
+  --fio: #253043;
+  --fio-forte: #34425A;
+  --vetor-0: #8EA4FF;
+  --vetor-1: #4FD1A0;
+  --vetor-2: #CDA2FF;
+  --vetor-3: #CFC7BC;
+  --resultado: #FF7A84;
+  --marca-texto-forte: #E8CF4A;
+  --opacidade-grifo-grafico: 0.2;
+  --erro: #FF8FC2;
+  --erro-fundo: #3A1529;
+  --aviso: #F2C766;
+  --aviso-fundo: #33280D;
+  --foco: #8EA4FF;
+}

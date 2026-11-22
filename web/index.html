@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calculadora Vetorial</title>
+  <meta name="description" content="Calculadora de álgebra vetorial com passo a passo e visualização 2D/3D.">
+  <link rel="icon" href="assets/icone.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/componentes/barra-superior.css">
+  <link rel="stylesheet" href="css/componentes/seletor-operacao.css">
+  <link rel="stylesheet" href="css/componentes/painel-entradas.css">
+  <link rel="stylesheet" href="css/componentes/grafico.css">
+  <link rel="stylesheet" href="css/componentes/painel-resultado.css">
+  <link rel="stylesheet" href="css/componentes/historico.css">
+  <link rel="stylesheet" href="css/componentes/apoio.css">
+
+  <!-- Aplica o tema salvo antes da primeira pintura, evitando o "flash" de tema errado. -->
+  <script src="js/tema-inicial.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+  <!-- O Plotly (4,5 MB) baixa desde já, em prioridade baixa, mas só executa depois da montagem:
+       ver js/services/plotly.js. A URL precisa ser igual à de BIBLIOTECAS.plotly em js/config.js. -->
+  <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js" fetchpriority="low">
+  <script type="importmap">
+    { "imports": { "vue": "https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.esm-browser.prod.js" } }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>A Calculadora Vetorial precisa de JavaScript habilitado.</noscript>
+</body>
+</html>

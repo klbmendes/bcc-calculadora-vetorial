@@ -1,0 +1,93 @@
+/* A operação é o sinal da conta: um botão com a conta em KaTeX, sublinhado em
+   pontilhado como "troque aqui", e a lista do catálogo abrindo logo abaixo. */
+.seletor-operacao {
+  position: relative;
+}
+
+.seletor-operacao__conta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: 0 var(--esp-1);
+  color: var(--tinta);
+  font-size: var(--texto-lg);
+  line-height: var(--linha);
+}
+
+.seletor-operacao__conta::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.15rem) rotate(45deg);
+}
+
+.seletor-operacao__conta:hover,
+.seletor-operacao__conta[aria-expanded="true"] {
+  --cor-traco: var(--tinta);
+}
+
+.seletor-operacao__nome {
+  font-size: var(--texto-sm);
+  font-style: italic;
+  color: var(--tinta-suave);
+}
+
+.seletor-operacao__lista {
+  position: absolute;
+  z-index: 20;
+  top: calc(var(--linha) + var(--esp-1));
+  left: 0;
+  display: grid;
+  min-width: 18rem;
+  padding: var(--esp-1) 0;
+  border: 1px solid var(--fio-forte);
+  border-radius: var(--raio-sm);
+  background: var(--superficie);
+  box-shadow: 0 10px 24px -8px rgb(15 20 29 / 0.25);
+  line-height: 1.3;
+}
+
+.seletor-operacao__opcao {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--esp-2);
+  min-height: var(--altura-md);
+  padding: var(--esp-1) var(--esp-4);
+  cursor: pointer;
+}
+
+.seletor-operacao__opcao:hover,
+.seletor-operacao__opcao:focus-visible {
+  background: var(--superficie-elevada);
+}
+
+.seletor-operacao__opcao:focus-visible {
+  outline-offset: -2px;
+}
+
+.seletor-operacao__simbolo {
+  color: var(--tinta-suave);
+}
+
+.seletor-operacao__opcao[aria-selected="true"] .seletor-operacao__rotulo {
+  font-weight: 700;
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+}
+
+[data-tema="escuro"] .seletor-operacao__opcao[aria-selected="true"] .seletor-operacao__rotulo {
+  background: linear-gradient(transparent 84%, var(--marca-texto-forte) 84%);
+}
+
+.seletor-operacao__restricao {
+  grid-column: 2;
+  font-size: var(--texto-xs);
+  font-style: italic;
+  color: var(--tinta-fraca);
+}
+
+.seletor-operacao__opcao--indisponivel .seletor-operacao__rotulo {
+  color: var(--tinta-suave);
+}

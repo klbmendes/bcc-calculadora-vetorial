@@ -1,0 +1,52 @@
+/* Contas anteriores, na mesma folha pautada da solução. */
+.historico {
+  padding-top: 0;
+}
+
+.historico__cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.historico__vazio {
+  font-size: var(--texto-sm);
+  color: var(--tinta-fraca);
+}
+
+.historico__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--esp-3);
+  width: 100%;
+  min-height: var(--linha);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  line-height: var(--linha);
+  text-align: left;
+}
+
+.historico__operacao {
+  font-size: var(--texto-sm);
+  color: var(--tinta-suave);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 0.3em;
+}
+
+.historico__item:hover .historico__operacao {
+  color: var(--tinta);
+  text-decoration-thickness: 2px;
+}
+
+.historico__expressao {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--texto-sm);
+}

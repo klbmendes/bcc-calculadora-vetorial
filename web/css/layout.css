@@ -1,0 +1,166 @@
+/*
+ * Estrutura da tela: barra superior + três áreas de trabalho.
+ * O gráfico fica com a maior área; entradas à esquerda, conta à direita.
+ */
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  min-height: 100dvh;
+}
+
+.area-trabalho {
+  display: grid;
+  grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr) minmax(21rem, 26rem);
+  grid-template-areas: "entradas grafico resultado";
+  min-height: 0;
+  height: calc(100dvh - var(--altura-barra));
+}
+
+.area-trabalho > * {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.area-entradas {
+  grid-area: entradas;
+  border-right: 1px solid var(--fio);
+}
+
+.area-grafico {
+  grid-area: grafico;
+  overflow: hidden;
+}
+
+.area-resultado {
+  grid-area: resultado;
+  border-left: 1px solid var(--fio);
+}
+
+/* Telas médias: a conta desce para baixo do gráfico. */
+@media (max-width: 75rem) {
+  .area-trabalho {
+    grid-template-columns: minmax(17rem, 20rem) minmax(0, 1fr);
+    grid-template-rows: minmax(26rem, 1fr) auto;
+    grid-template-areas:
+      "entradas grafico"
+      "entradas resultado";
+    height: auto;
+    min-height: calc(100dvh - var(--altura-barra));
+  }
+
+  .area-entradas {
+    grid-row: 1 / span 2;
+  }
+
+  .area-resultado {
+    border-left: 0;
+    border-top: 1px solid var(--fio);
+  }
+
+  .area-trabalho > * {
+    overflow: visible;
+  }
+}
+
+/* Celular: uma coluna — entradas, conta, gráfico. */
+@media (max-width: 48rem) {
+  .area-trabalho {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      "entradas"
+      "resultado"
+      "grafico";
+    align-content: start;
+  }
+
+  .area-entradas {
+    grid-row: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--fio);
+  }
+
+  .area-grafico {
+    min-height: 26rem;
+  }
+}
+
+/* A coluna da conta reúne resposta e histórico; no celular eles viram áreas separadas
+   para que o gráfico venha logo depois da conta. */
+.area-resultado {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A folha das contas anteriores vai até o pé da coluna, para a pauta não acabar no meio. */
+.area-resultado > .historico {
+  flex: 1 0 auto;
+}
+
+@media (max-width: 48rem) {
+  .area-trabalho {
+    grid-template-areas:
+      "entradas"
+      "resultado"
+      "grafico"
+      "historico";
+  }
+
+  .area-resultado {
+    display: contents;
+  }
+
+  .painel-resultado {
+    grid-area: resultado;
+    border-bottom: 1px solid var(--fio);
+  }
+
+  .historico {
+    grid-area: historico;
+  }
+}
+
+/* Tablet com toque: a coluna de entradas alarga para caber os dois vetores com o botão ±. */
+@media (max-width: 75rem) and (min-width: 48.01rem) and (pointer: coarse) {
+  .area-trabalho {
+    grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
+  }
+}
+
+/* Projetor (ex.: 1024×768): tela larga mas baixa. A conta volta para o lado do
+   gráfico, acima da dobra, e a tela inteira cabe na altura: cada coluna rola sozinha. */
+@media (min-width: 60rem) and (max-width: 75rem) and (max-height: 50rem) {
+  .app {
+    height: 100dvh;
+  }
+
+  .area-trabalho {
+    grid-template-columns: minmax(15rem, 17rem) minmax(0, 1fr) minmax(17rem, 20rem);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "entradas grafico resultado";
+    height: auto;
+    min-height: 0;
+  }
+
+  .area-trabalho > * {
+    overflow-y: auto;
+  }
+
+  .area-entradas {
+    grid-row: auto;
+  }
+
+  .area-resultado {
+    border-top: 0;
+    border-left: 1px solid var(--fio);
+  }
+}
+
+/* Tablet de toque deitado (1024×768) também cai na regra do projetor: a coluna da
+   conta alarga para caber um vetor com o botão ± sem cortar (o segundo desce). */
+@media (min-width: 60rem) and (max-width: 75rem) and (max-height: 50rem) and (pointer: coarse) {
+  .area-trabalho {
+    grid-template-columns: minmax(19rem, 21rem) minmax(0, 1fr) minmax(16rem, 18rem);
+  }
+}

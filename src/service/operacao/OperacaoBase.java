@@ -1,0 +1,109 @@
+package service.operacao;
+
+import service.CalculadoraVetorial;
+
+/**
+ * Base comum das operações: guarda os metadados, valida a entrada e delega a
+ * conta para a {@link CalculadoraVetorial}. As subclasses só montam o cálculo
+ * e o passo a passo.
+ */
+public abstract class OperacaoBase implements Operacao {
+
+    protected final CalculadoraVetorial calculadora;
+
+    private final Metadados metadados;
+
+    protected OperacaoBase(CalculadoraVetorial calculadora, Metadados metadados) {
+        this.calculadora = calculadora;
+        this.metadados = metadados;
+    }
+
+    /** Metadados de apresentação de uma operação. */
+    protected record Metadados(
+            String id,
+            String nome,
+            String simboloLatex,
+            String formulaLatex,
+            String descricao,
+            int quantidadeVetores,
+            boolean usaEscalar,
+            TipoResultado tipoResultado,
+            TipoConstrucao construcao,
+            String explicacao) {
+    }
+
+    @Override
+    public final ResultadoOperacao executar(EntradaOperacao entrada) {
+        validar(entrada);
+        return calcular(entrada);
+    }
+
+    protected abstract ResultadoOperacao calcular(EntradaOperacao entrada);
+
+    private void validar(EntradaOperacao entrada) {
+        if (entrada.vetores().size() != quantidadeVetores()) {
+            throw new IllegalArgumentException(
+                nome() + " precisa de " + quantidadeVetores()
+                + (quantidadeVetores() == 1 ? " vetor." : " vetores.")
+            );
+        }
+        if (usaEscalar() && entrada.escalar() == null) {
+            throw new IllegalArgumentException(nome() + " precisa de um escalar k.");
+        }
+    }
+
+    @Override
+    public String id() {
+        return metadados.id();
+    }
+
+    @Override
+    public String nome() {
+        return metadados.nome();
+    }
+
+    @Override
+    public String simboloLatex() {
+        return metadados.simboloLatex();
+    }
+
+    @Override
+    public String formulaLatex() {
+        return metadados.formulaLatex();
+    }
+
+    @Override
+    public String descricao() {
+        return metadados.descricao();
+    }
+
+    @Override
+    public int quantidadeVetores() {
+        return metadados.quantidadeVetores();
+    }
+
+    @Override
+    public boolean usaEscalar() {
+        return metadados.usaEscalar();
+    }
+
+    @Override
+    public TipoResultado tipoResultado() {
+        return metadados.tipoResultado();
+    }
+
+    @Override
+    public TipoConstrucao construcao() {
+        return metadados.construcao();
+    }
+
+    @Override
+    public String explicacao() {
+        return metadados.explicacao();
+    }
+
+    @Override
+    public Integer dimensaoExigida() {
+        return null;
+    }
+}

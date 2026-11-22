@@ -1,0 +1,239 @@
+/* A solução escrita na folha pautada (.folha, em base.css). */
+.painel-resultado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--linha);
+}
+
+/* ---------- Operação: "Solução." e a fórmula geral ---------- */
+
+.painel-resultado__descricao b {
+  font-weight: 700;
+}
+
+.painel-resultado__formula {
+  font-size: var(--texto-sm);
+  color: var(--tinta-suave);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* ---------- Resposta ---------- */
+
+.painel-resultado__resposta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--linha);
+  transition: opacity var(--duracao-rapida);
+}
+
+.painel-resultado__resposta--atualizando {
+  opacity: 0.6;
+}
+
+.painel-resultado__pendente {
+  font-style: italic;
+  color: var(--tinta-suave);
+}
+
+.painel-resultado__calculando {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.painel-resultado__esqueleto {
+  display: block;
+  height: 1.25rem;
+  border-radius: var(--raio-sm);
+  background: var(--superficie-elevada);
+  animation: pulsar 1.2s ease-in-out infinite alternate;
+}
+
+.painel-resultado__esqueleto--resposta {
+  width: 75%;
+  height: var(--altura-md);
+  margin-bottom: var(--esp-3);
+}
+
+@keyframes pulsar {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* A resposta fica numa linha só (nunca "=" sozinho no fim da linha): quando não cabe,
+   RespostaGrifada reduz --ajuste até o mínimo, e só então sobra rolagem horizontal. */
+.resposta {
+  position: relative;
+  top: calc(var(--linha) / 2 - 0.55rem);
+  font-size: calc(var(--texto-xl) * var(--ajuste, 1));
+  line-height: calc(var(--linha) * 2);
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-inline-end: 0.3em; /* o grifo passa um pouco da conta */
+}
+
+/* Assinatura: o grifo de marca-texto, desenhado da esquerda para a direita. */
+.resposta__grifo,
+.passo-a-passo__item--ativo .passo-a-passo__conta {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+
+.resposta__grifo {
+  padding: 0 0.15em;
+}
+
+.resposta__grifo::before,
+.passo-a-passo__item--ativo .passo-a-passo__conta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 48% -0.12em 0.02em -0.12em;
+  border-radius: 0.2em 0.35em 0.25em 0.3em;
+  background: var(--marca-texto);
+  transform: rotate(-0.6deg);
+  animation: grifar var(--duracao-grifo) var(--curva-saida) both;
+}
+
+@keyframes grifar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---------- Contas numeradas (1), (2)… ---------- */
+
+.painel-resultado__passos {
+  display: flex;
+  flex-direction: column;
+}
+
+.passo-a-passo__item {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.passo-a-passo__item--ligado {
+  cursor: default;
+}
+
+.passo-a-passo__item:focus-visible {
+  outline-offset: 2px;
+}
+
+.passo-a-passo__numero {
+  font-size: var(--texto-sm);
+  color: var(--tinta-fraca);
+  transition: color var(--duracao-rapida);
+}
+
+.passo-a-passo__item--ativo .passo-a-passo__numero {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.passo-a-passo__conteudo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.passo-a-passo__descricao {
+  font-size: var(--texto-sm);
+  font-style: italic;
+  color: var(--tinta-suave);
+}
+
+.passo-a-passo__conta {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  font-size: var(--texto-md);
+}
+
+.painel-resultado__dica {
+  font-size: var(--texto-xs);
+  color: var(--tinta-fraca);
+}
+
+/* ---------- Avisos ---------- */
+
+.aviso {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border-radius: var(--raio-md);
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.aviso--erro {
+  color: var(--erro);
+  background: var(--erro-fundo);
+}
+
+.aviso--aviso {
+  color: var(--aviso);
+  background: var(--aviso-fundo);
+}
+
+.aviso__icone {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 2px;
+}
+
+.aviso__titulo {
+  font-weight: 700;
+}
+
+.aviso__texto {
+  margin-top: var(--esp-1);
+  font-size: var(--texto-sm);
+  color: var(--tinta);
+}
+
+.aviso__acao {
+  margin-top: var(--esp-3);
+}
+
+.tela-inicial {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--esp-5);
+}
+
+.tela-inicial__carregando {
+  color: var(--tinta-suave);
+}
+
+/* Tema escuro: o grifo vira um traço luminoso sob o texto, não uma faixa opaca. */
+[data-tema="escuro"] .resposta__grifo::before,
+[data-tema="escuro"] .passo-a-passo__item--ativo .passo-a-passo__conta::before {
+  inset: 80% -0.12em -0.02em -0.12em;
+  background: var(--marca-texto-forte);
+}
+
+/* "Resposta." e a conta grifada, com "copiar LaTeX" logo abaixo. */
+.resposta-grifada {
+  display: grid;
+}
+
+.resposta__rotulo {
+  margin-right: 0.35em;
+  font-size: var(--texto-md);
+  font-weight: 700;
+}

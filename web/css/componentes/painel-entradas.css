@@ -1,0 +1,195 @@
+/* A conta escrita na folha pautada (.folha, em base.css): cada bloco ocupa um
+   número inteiro de linhas da pauta, para o texto cair sobre as linhas. */
+.painel-entradas {
+  padding-inline-end: var(--esp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--linha);
+}
+
+/* ---------- Dimensão: "vetores em ℝ² ▾" ---------- */
+
+.controle-dimensao {
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-2);
+  font-size: var(--texto-sm);
+  color: var(--tinta-suave);
+}
+
+.controle-dimensao__escolha {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.controle-dimensao__escolha::after {
+  content: "";
+  position: absolute;
+  right: 0.2rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 2px solid var(--tinta);
+  border-bottom: 2px solid var(--tinta);
+  transform: translateY(-0.15rem) rotate(45deg);
+  pointer-events: none;
+}
+
+.controle-dimensao select {
+  appearance: none;
+  padding: 0 1.1rem 0 0.15rem;
+  color: var(--tinta);
+  font: 500 var(--texto-md) / var(--linha) var(--fonte-ui);
+  field-sizing: content;
+  cursor: pointer;
+}
+
+.controle-dimensao select:hover {
+  --cor-traco: var(--tinta);
+}
+
+.controle-dimensao option,
+.controle-dimensao optgroup {
+  background: var(--superficie);
+  color: var(--tinta);
+}
+
+/* ---------- Vetores em coluna ---------- */
+
+.painel-entradas__vetores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--linha) var(--esp-4);
+}
+
+.editor-vetor {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.editor-vetor__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.editor-vetor__nome {
+  color: var(--cor-vetor);
+  font-size: var(--texto-numero);
+}
+
+/* Os parênteses da coluna, desenhados na tinta da caneta. */
+.editor-vetor__coluna {
+  position: relative;
+  display: grid;
+  padding: 0 0.85rem;
+}
+
+.editor-vetor__coluna::before,
+.editor-vetor__coluna::after {
+  content: "";
+  position: absolute;
+  top: 0.15rem;
+  bottom: 0.15rem;
+  width: 0.6rem;
+  border: 2px solid var(--tinta);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.editor-vetor__coluna::before {
+  left: 0;
+  border-right: 0;
+  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+}
+
+.editor-vetor__coluna::after {
+  right: 0;
+  border-left: 0;
+  border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+}
+
+/* Campo: só o traço da caneta. O botão ± aparece em telas de toque. */
+.campo-numero {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* O traço do campo fica na linha da pauta, sob os algarismos (.na-linha, em base.css). */
+.campo-numero input {
+  --cor-traco: var(--cor-vetor, var(--tinta-suave));
+  width: 3rem;
+  min-width: 0;
+  padding: 0 2px;
+  color: var(--tinta);
+  font: 500 var(--texto-numero) / var(--linha) var(--fonte-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transition: background-color var(--duracao-rapida);
+}
+
+.campo-numero input:hover {
+  background-color: color-mix(in srgb, var(--cor-vetor, var(--tinta-suave)) 6%, transparent);
+}
+
+.campo-numero input:focus-visible {
+  outline: 2px solid var(--cor-vetor, var(--foco));
+  outline-offset: 1px;
+}
+
+.campo-numero input[aria-invalid="true"] {
+  --cor-traco: var(--erro);
+  background-color: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.campo-numero__sinal {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: var(--altura-md);
+  height: var(--linha);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tinta-suave);
+  touch-action: manipulation;
+}
+
+.campo-numero__sinal:active {
+  color: var(--tinta);
+}
+
+@media (pointer: coarse) {
+  .campo-numero__sinal {
+    display: grid;
+  }
+}
+
+.editor-vetor__erro,
+.campo-escalar__erro {
+  max-width: 18rem;
+  font-size: var(--texto-xs);
+  line-height: var(--linha);
+  color: var(--erro);
+}
+
+/* ---------- Escalar: "k = __" ---------- */
+
+.campo-escalar__linha {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font-size: var(--texto-numero);
+}
+
+/* ---------- Ações: palavras sublinhadas ---------- */
+
+.painel-entradas__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--esp-5);
+}

@@ -1,0 +1,13 @@
+{
+  "name": "calculadora-vetorial",
+  "private": true,
+  "type": "module",
+  "description": "Só para desenvolvimento: o app não tem build (Vue vem do CDN) e roda com o Java do JDK. Não há dependências a instalar.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "compilar": "node scripts/compilar-java.mjs",
+    "test": "node scripts/compilar-java.mjs && node --test \"test/web/*.test.mjs\" && java -cp bin test/java/TestesBackend.java"
+  }
+}
