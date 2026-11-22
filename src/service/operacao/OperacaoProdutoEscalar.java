@@ -35,18 +35,18 @@ public class OperacaoProdutoEscalar extends OperacaoBase {
         for (int i = 0; i < a.dimensao(); i++) {
             produtos[i] = a.get(i) * b.get(i);
             String latex = Latex.componente(0, i) + Latex.componente(1, i)
-                    + " = " + Latex.operando(a.get(i)) + " \\cdot " + Latex.operando(b.get(i))
-                    + " = " + Latex.numero(produtos[i]);
+                    + Latex.relacao(a.get(i), b.get(i)) + Latex.operando(a.get(i)) + " \\cdot " + Latex.operando(b.get(i))
+                    + Latex.relacao(a.get(i), b.get(i), produtos[i]) + Latex.numero(produtos[i]);
             passos.add(Passo.doComponente(i, "Produto do componente " + (i + 1), latex));
         }
 
         String soma = IntStream.range(0, produtos.length)
                 .mapToObj(i -> i == 0 ? Latex.numero(produtos[i]) : Latex.operando(produtos[i]))
                 .collect(Collectors.joining(" + "));
-        passos.add(Passo.geral("Soma dos produtos", soma + " = " + Latex.numero(resultado)));
+        passos.add(Passo.geral("Soma dos produtos", soma + Latex.relacao(produtos, resultado) + Latex.numero(resultado)));
         passos.addAll(passosDoAngulo(a, b, resultado));
 
-        String expressao = Latex.vetor(0) + " \\cdot " + Latex.vetor(1) + " = " + Latex.numero(resultado);
+        String expressao = Latex.vetor(0) + " \\cdot " + Latex.vetor(1) + Latex.relacao(resultado) + Latex.numero(resultado);
         return ResultadoOperacao.deEscalar(resultado, expressao, passos);
     }
 
@@ -64,11 +64,12 @@ public class OperacaoProdutoEscalar extends OperacaoBase {
         long graus = Math.round(Math.toDegrees(Math.acos(cosseno)));
         String normas = "\\lVert " + Latex.vetor(0) + " \\rVert\\,\\lVert " + Latex.vetor(1) + " \\rVert";
         String fracao = "\\frac{" + Latex.vetor(0) + " \\cdot " + Latex.vetor(1) + "}{" + normas + "}"
-                + " = \\frac{" + Latex.numero(produto) + "}{" + Latex.numero(moduloA) + " \\cdot " + Latex.numero(moduloB) + "}";
+                + Latex.relacao(produto, moduloA, moduloB)
+                + "\\frac{" + Latex.numero(produto) + "}{" + Latex.numero(moduloA) + " \\cdot " + Latex.numero(moduloB) + "}";
         return List.of(
                 Passo.geral("Cosseno do ângulo entre os vetores",
-                        "\\cos\\theta = " + fracao + Latex.relacao(cosseno) + Latex.numero(cosseno)),
+                        "\\cos\\theta = " + fracao + Latex.relacao(produto, moduloA, moduloB, cosseno) + Latex.numero(cosseno)),
                 Passo.geral("Ângulo, o mesmo θ do gráfico",
-                        "\\theta = \\arccos(" + Latex.numero(cosseno) + ") \\approx " + graus + "^\\circ"));
+                        "\\theta" + Latex.relacao(cosseno) + "\\arccos(" + Latex.numero(cosseno) + ") \\approx " + graus + "^\\circ"));
     }
 }

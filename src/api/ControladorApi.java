@@ -98,7 +98,8 @@ public class ControladorApi implements HttpHandler {
         }
         Map<String, Object> nomes = new LinkedHashMap<>();
         nomes.put("vetores", nomesVetores);
-        nomes.put("resultado", Latex.nomeVetor(Latex.indiceResultado(maximoVetores)));
+        // O resultado leva o nome seguinte ao dos vetores de entrada (a, b → c).
+        nomes.put("resultado", Latex.nomeVetor(maximoVetores));
 
         Map<String, Object> resposta = new LinkedHashMap<>();
         resposta.put("nomes", nomes);

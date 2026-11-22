@@ -15,12 +15,12 @@ public class ServidorApp {
         Configuracao configuracao = Configuracao.carregar();
         RegistroOperacoes registro = RegistroOperacoes.padrao(new CalculadoraVetorial());
 
-        HttpServer servidor = HttpServer.create(new InetSocketAddress(configuracao.porta()), 0);
+        HttpServer servidor = HttpServer.create(new InetSocketAddress(configuracao.host(), configuracao.porta()), 0);
         servidor.createContext("/api/", new ControladorApi(registro, configuracao));
         servidor.createContext("/", new ManipuladorEstatico(configuracao.diretorioWeb()));
         servidor.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         servidor.start();
 
-        System.out.println("Calculadora Vetorial em http://localhost:" + configuracao.porta());
+        System.out.println("Calculadora Vetorial em http://" + configuracao.host() + ":" + configuracao.porta());
     }
 }

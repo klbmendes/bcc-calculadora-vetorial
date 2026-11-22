@@ -1,0 +1,6 @@
+{
+  "entry": ["web/js/main.js", "web/js/tema-inicial.js", "scripts/*.mjs", "test/web/*.test.mjs"],
+  "project": ["web/js/**/*.js", "scripts/**/*.mjs", "test/**/*.mjs"],
+  "ignoreBinaries": ["java", "javac"],
+  "ignoreDependencies": ["vue"]
+}

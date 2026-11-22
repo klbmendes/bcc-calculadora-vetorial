@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Vue 3 via CDN (sem etapa de build), servido pelo `com.sun.net.httpserver.HttpServer` do JDK, que também expõe a API JSON sobre as classes Java existentes. Plotly.js via CDN para visualização. Sem Maven, Gradle ou npm: o projeto compila com `javac` e roda com `java`.
+Vue 3 via CDN (sem etapa de build), servido pelo `com.sun.net.httpserver.HttpServer` do JDK, que também expõe a API JSON sobre as classes Java existentes. Plotly.js via CDN para visualização. Sem Maven nem Gradle: o projeto compila com `javac` e roda com `java`. O Node (22 ou mais novo) entra só no desenvolvimento, para `npm test` (testes de `web/js` com `node --test` e do backend com o próprio JDK); nada é instalado nem empacotado.
 
 ## Users
 

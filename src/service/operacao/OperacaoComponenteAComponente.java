@@ -32,13 +32,14 @@ public abstract class OperacaoComponenteAComponente extends OperacaoBase {
         for (int i = 0; i < resultado.dimensao(); i++) {
             String latex = Latex.componente(2, i) + " = "
                     + Latex.componente(0, i) + " " + operadorLatex + " " + Latex.componente(1, i)
-                    + " = " + Latex.numero(a.get(i)) + " " + operadorLatex + " " + Latex.operando(b.get(i))
-                    + " = " + Latex.numero(resultado.get(i));
+                    + Latex.relacao(a.get(i), b.get(i))
+                    + Latex.numero(a.get(i)) + " " + operadorLatex + " " + Latex.operando(b.get(i))
+                    + Latex.relacao(a.get(i), b.get(i), resultado.get(i)) + Latex.numero(resultado.get(i));
             passos.add(Passo.doComponente(i, "Componente " + (i + 1), latex));
         }
 
         String expressao = Latex.vetor(0) + " " + operadorLatex + " " + Latex.vetor(1)
-                + " = " + Latex.tupla(resultado);
+                + Latex.relacao(resultado) + Latex.tupla(resultado);
         return ResultadoOperacao.deVetor(resultado, expressao, passos);
     }
 }

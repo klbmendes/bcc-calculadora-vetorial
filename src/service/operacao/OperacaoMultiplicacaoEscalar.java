@@ -31,12 +31,12 @@ public class OperacaoMultiplicacaoEscalar extends OperacaoBase {
         List<Passo> passos = new ArrayList<>();
         for (int i = 0; i < resultado.dimensao(); i++) {
             String latex = Latex.componente(2, i) + " = k \\cdot " + Latex.componente(0, i)
-                    + " = " + Latex.operando(k) + " \\cdot " + Latex.operando(a.get(i))
-                    + " = " + Latex.numero(resultado.get(i));
+                    + Latex.relacao(k, a.get(i)) + Latex.operando(k) + " \\cdot " + Latex.operando(a.get(i))
+                    + Latex.relacao(k, a.get(i), resultado.get(i)) + Latex.numero(resultado.get(i));
             passos.add(Passo.doComponente(i, "Componente " + (i + 1), latex));
         }
 
-        String expressao = Latex.operando(k) + "\\," + Latex.vetor(0) + " = " + Latex.tupla(resultado);
+        String expressao = Latex.operando(k) + "\\," + Latex.vetor(0) + Latex.relacao(resultado) + Latex.tupla(resultado);
         return ResultadoOperacao.deVetor(resultado, expressao, passos);
     }
 }

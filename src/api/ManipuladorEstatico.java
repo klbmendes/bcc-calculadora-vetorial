@@ -2,6 +2,7 @@ package api;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Map;
 
@@ -31,18 +32,32 @@ public class ManipuladorEstatico implements HttpHandler {
 
     @Override
     public void handle(HttpExchange troca) throws IOException {
-        String caminho = troca.getRequestURI().getPath();
-        Path arquivo = raiz.resolve(caminho.substring(1)).normalize();
-        if (Files.isDirectory(arquivo)) {
-            arquivo = arquivo.resolve(ARQUIVO_INDICE);
-        }
-        if (!arquivo.startsWith(raiz) || !Files.isRegularFile(arquivo)) {
+        Path arquivo = resolver(troca.getRequestURI().getPath());
+        if (arquivo == null || !Files.isRegularFile(arquivo)) {
             RespostaHttp.enviar(troca, RespostaHttp.NAO_ENCONTRADO, TIPOS.get("html"),
                     "<h1>404</h1>".getBytes());
             return;
         }
         RespostaHttp.enviar(troca, RespostaHttp.OK, tipoDe(arquivo), Files.readAllBytes(arquivo),
                 RespostaHttp.REVALIDAR);
+    }
+
+    /**
+     * Arquivo pedido dentro de web/, ou null quando o caminho sai da raiz ou não é
+     * um caminho válido no sistema (no Windows, "/a<b" ou "/x:y" lançariam exceção
+     * e a requisição ficaria sem resposta).
+     */
+    private Path resolver(String caminho) {
+        Path arquivo;
+        try {
+            arquivo = raiz.resolve(caminho.substring(1)).normalize();
+        } catch (InvalidPathException e) {
+            return null;
+        }
+        if (!arquivo.startsWith(raiz)) {
+            return null;
+        }
+        return Files.isDirectory(arquivo) ? arquivo.resolve(ARQUIVO_INDICE) : arquivo;
     }
 
     private static String tipoDe(Path arquivo) {

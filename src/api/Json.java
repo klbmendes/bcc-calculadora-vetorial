@@ -13,8 +13,12 @@ import java.util.Map;
  */
 public final class Json {
 
+    /** Bem acima do que a API usa (objeto → lista de vetores → vetor = 3 níveis). */
+    private static final int PROFUNDIDADE_MAXIMA = 32;
+
     private final String texto;
     private int posicao;
+    private int profundidade;
 
     private Json(String texto) {
         this.texto = texto;
@@ -121,14 +125,26 @@ public final class Json {
         }
         char c = texto.charAt(posicao);
         return switch (c) {
-            case '{' -> lerObjeto();
-            case '[' -> lerLista();
+            case '{', '[' -> lerAninhado(c);
             case '"' -> lerTexto();
             case 't' -> lerLiteral("true", Boolean.TRUE);
             case 'f' -> lerLiteral("false", Boolean.FALSE);
             case 'n' -> lerLiteral("null", null);
             default -> lerNumero();
         };
+    }
+
+    /**
+     * Objeto ou lista, com limite de profundidade: sem ele, "[[[[…" com milhares de
+     * níveis estoura a pilha (StackOverflowError) e a requisição fica sem resposta.
+     */
+    private Object lerAninhado(char abertura) {
+        if (++profundidade > PROFUNDIDADE_MAXIMA) {
+            throw erro("aninhamento acima de " + PROFUNDIDADE_MAXIMA + " níveis");
+        }
+        Object valor = abertura == '{' ? lerObjeto() : lerLista();
+        profundidade--;
+        return valor;
     }
 
     private Map<String, Object> lerObjeto() {

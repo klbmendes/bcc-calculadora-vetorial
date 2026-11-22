@@ -59,20 +59,31 @@ public final class Latex {
         return valor < 0 || cientifico ? "(" + texto + ")" : texto;
     }
 
-    /** " = " quando o número é exibido sem arredondamento, " \approx " caso contrário. */
-    public static String relacao(double valor) {
-        boolean exato = Math.abs(valor) < LIMITE_NOTACAO_CIENTIFICA
+    /**
+     * " = " quando todos os números envolvidos são exibidos sem arredondamento,
+     * " \approx " caso contrário. Passe os valores que aparecem dos dois lados:
+     * em "0,1235 + 0,8766 = 1", os operandos arredondados já tornam a igualdade falsa.
+     */
+    public static String relacao(double... valores) {
+        return Arrays.stream(valores).allMatch(Latex::exibidoSemArredondar) ? " = " : " \\approx ";
+    }
+
+    public static String relacao(Vetor vetor) {
+        return relacao(vetor.getValores());
+    }
+
+    /** Relação de uma soma de parcelas exibidas com o total: "8 + 3 = 11". */
+    public static String relacao(double[] parcelas, double total) {
+        return exibidoSemArredondar(total) ? relacao(parcelas) : " \\approx ";
+    }
+
+    private static boolean exibidoSemArredondar(double valor) {
+        return Math.abs(valor) < LIMITE_NOTACAO_CIENTIFICA
                 && BigDecimal.valueOf(valor).stripTrailingZeros().scale() <= CASAS_DECIMAIS;
-        return exato ? " = " : " \\approx ";
     }
 
     public static String nomeVetor(int indice) {
         return NOMES_VETORES[indice];
-    }
-
-    /** Índice do nome usado para o vetor resultado (logo após os vetores de entrada). */
-    public static int indiceResultado(int quantidadeEntradas) {
-        return quantidadeEntradas;
     }
 
     public static String vetor(int indice) {

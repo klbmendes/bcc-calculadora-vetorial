@@ -42,13 +42,14 @@ public class OperacaoProdutoVetorial extends OperacaoBase {
             String latex = Latex.componente(2, i) + " = "
                     + Latex.componente(0, j) + Latex.componente(1, k) + " - "
                     + Latex.componente(0, k) + Latex.componente(1, j)
-                    + " = " + Latex.operando(a.get(j)) + " \\cdot " + Latex.operando(b.get(k))
+                    + Latex.relacao(a.get(j), b.get(k), a.get(k), b.get(j))
+                    + Latex.operando(a.get(j)) + " \\cdot " + Latex.operando(b.get(k))
                     + " - " + Latex.operando(a.get(k)) + " \\cdot " + Latex.operando(b.get(j))
-                    + " = " + Latex.numero(resultado.get(i));
+                    + Latex.relacao(a.get(j), b.get(k), a.get(k), b.get(j), resultado.get(i)) + Latex.numero(resultado.get(i));
             passos.add(Passo.doComponente(i, "Componente " + (i + 1), latex));
         }
 
-        String expressao = Latex.vetor(0) + " \\times " + Latex.vetor(1) + " = " + Latex.tupla(resultado);
+        String expressao = Latex.vetor(0) + " \\times " + Latex.vetor(1) + Latex.relacao(resultado) + Latex.tupla(resultado);
         return ResultadoOperacao.deVetor(resultado, expressao, passos);
     }
 }

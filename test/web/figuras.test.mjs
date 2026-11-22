@@ -1,0 +1,70 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { construirFigura } from '../../web/js/graficos/figuras.js';
+
+const CORES = {
+  fundo: '#fff', grade: '#eee', gradeForte: '#ccc', tinta: '#111', tintaSuave: '#555',
+  marcaTexto: '#ff0', opacidadeGrifo: 0.7, fonte: 'sans-serif',
+};
+const serie = (id, rotulo, valores) => ({ id, rotulo, valores, cor: '#123' });
+
+function figura(dimensao, a, b, c, construcao) {
+  return construirFigura({
+    series: [serie('vetor-0', 'a', a), serie('vetor-1', 'b', b), serie('resultado', 'c', c)],
+    destaque: { componente: null, ids: ['resultado'] },
+    cores: CORES,
+    dimensao,
+    revisaoVista: 0,
+    construcao,
+  });
+}
+
+/** Traço que sai da origem e termina exatamente nas coordenadas do vetor. */
+function setaAte(data, valores) {
+  const eixos = ['x', 'y', 'z'].slice(0, valores.length);
+  return data.find((traco) =>
+    eixos.every((eixo) => Array.isArray(traco[eixo]) && traco[eixo].length === 2
+      && traco[eixo][0] === 0 && traco[eixo][1] === valores[eixos.indexOf(eixo)]));
+}
+
+test('2D: cada seta vai da origem até o vetor, inclusive o resultado', () => {
+  const { data } = figura(2, [2, 3], [4, 1], [6, 4], 'paralelogramo');
+  for (const valores of [[2, 3], [4, 1], [6, 4]]) assert.ok(setaAte(data, valores), `seta até ${valores}`);
+});
+
+test('2D: o paralelogramo da soma fecha na ponta de a + b', () => {
+  const { data } = figura(2, [2, 3], [4, 1], [6, 4], 'paralelogramo');
+  const tracejadas = data.filter((traco) => traco.line?.dash && traco.line.dash !== 'solid');
+  assert.equal(tracejadas.length, 2);
+  for (const traco of tracejadas) assert.deepEqual([traco.x.at(-1), traco.y.at(-1)], [6, 4]);
+});
+
+test('2D: os eixos terminam em seta (anotações presas à borda e ao zero)', () => {
+  const { layout } = figura(2, [2, 3], [4, 1], [6, 4], 'paralelogramo');
+  assert.equal(layout.annotations.length, 2);
+  assert.ok(layout.annotations.every((seta) => seta.showarrow));
+});
+
+test('2D: a escala é 1:1 e a faixa dos eixos contém a origem e todas as pontas', () => {
+  const { layout } = figura(2, [2, 3], [-4, 1], [-2, 4], 'paralelogramo');
+  assert.equal(layout.yaxis.scaleanchor, 'x');
+  const [x0, x1] = layout.xaxis.range;
+  const [y0, y1] = layout.yaxis.range;
+  for (const [x, y] of [[0, 0], [2, 3], [-4, 1], [-2, 4]]) {
+    assert.ok(x0 <= x && x <= x1 && y0 <= y && y <= y1, `(${x}, ${y}) fora da vista`);
+  }
+});
+
+test('3D: cada seta vai da origem até o vetor', () => {
+  const { data } = figura(3, [2, 3, 1], [4, 1, 2], [5, 0, -10], 'perpendicular');
+  for (const valores of [[2, 3, 1], [4, 1, 2], [5, 0, -10]]) assert.ok(setaAte(data, valores), `seta até ${valores}`);
+});
+
+test('dimensão 5: uma barra por componente com o valor de cada vetor', () => {
+  const a = [2, -1, 3, 0, 1.5];
+  const b = [1, 2, -2, 1, 0.5];
+  const c = a.map((v, i) => v + b[i]);
+  const { data } = figura(5, a, b, c);
+  const barras = data.filter((traco) => traco.type === 'bar');
+  for (const valores of [a, b, c]) assert.ok(barras.some((traco) => JSON.stringify(traco.y) === JSON.stringify(valores)));
+});

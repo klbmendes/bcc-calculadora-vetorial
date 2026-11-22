@@ -11,29 +11,11 @@ public abstract class OperacaoBase implements Operacao {
 
     protected final CalculadoraVetorial calculadora;
 
-    private final String id;
-    private final String nome;
-    private final String simboloLatex;
-    private final String formulaLatex;
-    private final String descricao;
-    private final int quantidadeVetores;
-    private final boolean usaEscalar;
-    private final TipoResultado tipoResultado;
-    private final TipoConstrucao construcao;
-    private final String explicacao;
+    private final Metadados metadados;
 
     protected OperacaoBase(CalculadoraVetorial calculadora, Metadados metadados) {
         this.calculadora = calculadora;
-        this.id = metadados.id();
-        this.nome = metadados.nome();
-        this.simboloLatex = metadados.simboloLatex();
-        this.formulaLatex = metadados.formulaLatex();
-        this.descricao = metadados.descricao();
-        this.quantidadeVetores = metadados.quantidadeVetores();
-        this.usaEscalar = metadados.usaEscalar();
-        this.tipoResultado = metadados.tipoResultado();
-        this.construcao = metadados.construcao();
-        this.explicacao = metadados.explicacao();
+        this.metadados = metadados;
     }
 
     /** Metadados de apresentação de uma operação. */
@@ -59,65 +41,65 @@ public abstract class OperacaoBase implements Operacao {
     protected abstract ResultadoOperacao calcular(EntradaOperacao entrada);
 
     private void validar(EntradaOperacao entrada) {
-        if (entrada.vetores().size() != quantidadeVetores) {
+        if (entrada.vetores().size() != quantidadeVetores()) {
             throw new IllegalArgumentException(
-                nome + " precisa de " + quantidadeVetores
-                + (quantidadeVetores == 1 ? " vetor." : " vetores.")
+                nome() + " precisa de " + quantidadeVetores()
+                + (quantidadeVetores() == 1 ? " vetor." : " vetores.")
             );
         }
-        if (usaEscalar && entrada.escalar() == null) {
-            throw new IllegalArgumentException(nome + " precisa de um escalar k.");
+        if (usaEscalar() && entrada.escalar() == null) {
+            throw new IllegalArgumentException(nome() + " precisa de um escalar k.");
         }
     }
 
     @Override
     public String id() {
-        return id;
+        return metadados.id();
     }
 
     @Override
     public String nome() {
-        return nome;
+        return metadados.nome();
     }
 
     @Override
     public String simboloLatex() {
-        return simboloLatex;
+        return metadados.simboloLatex();
     }
 
     @Override
     public String formulaLatex() {
-        return formulaLatex;
+        return metadados.formulaLatex();
     }
 
     @Override
     public String descricao() {
-        return descricao;
+        return metadados.descricao();
     }
 
     @Override
     public int quantidadeVetores() {
-        return quantidadeVetores;
+        return metadados.quantidadeVetores();
     }
 
     @Override
     public boolean usaEscalar() {
-        return usaEscalar;
+        return metadados.usaEscalar();
     }
 
     @Override
     public TipoResultado tipoResultado() {
-        return tipoResultado;
+        return metadados.tipoResultado();
     }
 
     @Override
     public TipoConstrucao construcao() {
-        return construcao;
+        return metadados.construcao();
     }
 
     @Override
     public String explicacao() {
-        return explicacao;
+        return metadados.explicacao();
     }
 
     @Override

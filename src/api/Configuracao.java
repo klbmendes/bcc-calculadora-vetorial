@@ -13,6 +13,7 @@ import java.util.Properties;
  * Qualquer chave pode ser sobrescrita na linha de comando com -Dchave=valor.
  */
 public record Configuracao(
+        String host,
         int porta,
         Path diretorioWeb,
         int dimensaoMinima,
@@ -35,6 +36,7 @@ public record Configuracao(
         propriedades.putAll(System.getProperties());
 
         Configuracao configuracao = new Configuracao(
+                texto(propriedades, "servidor.host"),
                 inteiro(propriedades, "servidor.porta"),
                 Path.of(texto(propriedades, "servidor.diretorioWeb")),
                 inteiro(propriedades, "vetor.dimensaoMinima"),
