@@ -31,14 +31,14 @@ export default {
     return { calc, anuncio };
   },
   template: `
-    <section class="painel-resultado" :aria-busy="calc.carregando.value" aria-labelledby="titulo-operacao">
+    <section class="painel-resultado folha folha--sem-margem" :aria-busy="calc.carregando.value" aria-labelledby="titulo-operacao">
       <p class="visualmente-oculto" aria-live="polite" aria-atomic="true">{{ anuncio }}</p>
+      <h2 id="titulo-operacao" class="visualmente-oculto">Solução: {{ calc.operacao.value.nome }}</h2>
       <header class="painel-resultado__operacao">
-        <h2 id="titulo-operacao" class="painel-resultado__titulo">{{ calc.operacao.value.nome }}</h2>
-        <p class="painel-resultado__descricao"><TextoMatematico :texto="calc.operacao.value.descricao" /></p>
-        <div class="painel-resultado__formula">
-          <FormulaKatex :latex="calc.operacao.value.formulaLatex" />
-        </div>
+        <p class="painel-resultado__descricao">
+          <b>Solução.</b> <TextoMatematico :texto="calc.operacao.value.descricao" />
+        </p>
+        <p class="painel-resultado__formula">Em geral, <FormulaKatex :latex="calc.operacao.value.formulaLatex" />.</p>
       </header>
 
       <div class="painel-resultado__resposta" :class="{ 'painel-resultado__resposta--atualizando': calc.carregando.value }">
@@ -59,15 +59,13 @@ export default {
         </AvisoMensagem>
 
         <p v-else-if="!calc.entradaCompleta.value" class="painel-resultado__pendente">
-          Para ver a resposta, complete
+          Para ver a solução, complete
           <FormulaKatex :latex="calc.pendencias.value.join(',\\\\ ')" />.
         </p>
 
         <template v-else-if="calc.resultado.value">
-          <RespostaGrifada :latex="calc.resultado.value.expressaoLatex" />
-
           <div class="painel-resultado__passos">
-            <h3 class="rotulo-secao">Passo a passo</h3>
+            <h3 class="visualmente-oculto">Passo a passo</h3>
             <PassoAPasso
               :passos="calc.resultado.value.passos"
               :destacado="calc.componenteDestacado.value"
@@ -76,9 +74,11 @@ export default {
             />
             <p id="dica-passos" class="painel-resultado__dica">
               <span class="so-ponteiro">Passe o mouse</span><span class="so-toque">Toque</span>
-              num passo para ver o componente no gráfico.
+              numa conta para ver o componente no gráfico.
             </p>
           </div>
+
+          <RespostaGrifada :latex="calc.resultado.value.expressaoLatex" />
         </template>
 
         <div v-else class="painel-resultado__calculando" role="status">

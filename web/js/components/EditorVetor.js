@@ -3,7 +3,8 @@ import FormulaKatex from './FormulaKatex.js';
 import CampoNumero from './CampoNumero.js';
 
 /**
- * Editor de um vetor: um campo por componente, na cor da "caneta" do vetor.
+ * Um vetor escrito em coluna, como no quadro: "a⃗ =" e os componentes entre
+ * parênteses, um por linha da pauta. Cada campo é só o traço da caneta do vetor.
  * Aceita vírgula ou ponto decimal; campos inválidos ficam marcados.
  */
 export default {
@@ -44,15 +45,13 @@ export default {
   },
   template: `
     <fieldset class="editor-vetor" :style="{ '--cor-vetor': cor }">
-      <legend class="editor-vetor__nome">
-        <span class="editor-vetor__traco" aria-hidden="true"></span>
-        <FormulaKatex :latex="'\\\\vec{' + nome + '}'" />
-        <span class="visualmente-oculto">Vetor {{ nome }}</span>
-      </legend>
-      <div class="editor-vetor__campos">
-        <label v-for="(valor, componente) in valores" :key="componente" class="editor-vetor__campo">
-          <span class="editor-vetor__indice"><FormulaKatex :latex="nome + '_{' + (componente + 1) + '}'" /></span>
+      <legend class="visualmente-oculto">Vetor {{ nome }}</legend>
+      <div class="editor-vetor__linha">
+        <span class="editor-vetor__nome" aria-hidden="true"><FormulaKatex :latex="'\\\\vec{' + nome + '} ='" /></span>
+        <span class="editor-vetor__coluna">
           <CampoNumero
+            v-for="(valor, componente) in valores"
+            :key="componente"
             :valor="valor"
             :invalido="invalidos[componente]"
             :id-erro="idErro"
@@ -61,7 +60,7 @@ export default {
             @atualizar="(texto) => $emit('atualizar', componente, texto)"
             @colar="(partes) => colar(componente, partes)"
           />
-        </label>
+        </span>
       </div>
       <p v-if="temErro" :id="idErro" class="editor-vetor__erro">
         <span v-if="problemas.naoNumeros.length">

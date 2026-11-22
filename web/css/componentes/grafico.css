@@ -1,7 +1,7 @@
 .painel-grafico {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  background: var(--papel);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  background: var(--papel-grafico);
 }
 
 .painel-grafico__cabecalho {
@@ -68,8 +68,6 @@
   position: relative;
   min-height: 0;
   margin: 0 var(--esp-5);
-  border: 1px solid var(--fio);
-  border-radius: var(--raio-md);
   background: var(--papel-grafico);
   overflow: hidden;
 }
@@ -202,23 +200,16 @@
   background: repeating-linear-gradient(90deg, var(--cor-serie) 0 4px, transparent 4px 7px);
 }
 
-/* Explicação da construção geométrica desenhada (traço fino tracejado). */
-.painel-grafico__construcao {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: baseline;
-  gap: var(--esp-2);
-  max-width: 72ch;
+/* A explicação da construção como legenda de figura, abaixo do desenho. */
+.painel-grafico__figura {
+  max-width: 70ch;
+  padding: var(--esp-3) var(--esp-5) 0;
   font-size: var(--texto-sm);
   color: var(--tinta-suave);
-  text-wrap: pretty;
 }
 
-.painel-grafico__amostra-construcao {
-  flex: none;
-  width: 1.125rem;
-  border-top: 2px dashed var(--tinta-suave);
-  transform: translateY(-0.3em);
+.painel-grafico__figura b {
+  color: var(--tinta);
 }
 
 /* Projetor: a tela tem altura fixa, então o gráfico ocupa o que sobra (sem o mínimo do

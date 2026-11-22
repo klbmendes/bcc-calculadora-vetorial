@@ -25,7 +25,6 @@
 .area-entradas {
   grid-area: entradas;
   border-right: 1px solid var(--fio);
-  background: var(--superficie);
 }
 
 .area-grafico {
@@ -36,7 +35,6 @@
 .area-resultado {
   grid-area: resultado;
   border-left: 1px solid var(--fio);
-  background: var(--superficie);
 }
 
 /* Telas médias: a conta desce para baixo do gráfico. */
@@ -95,6 +93,11 @@
   flex-direction: column;
 }
 
+/* A folha das contas anteriores vai até o pé da coluna, para a pauta não acabar no meio. */
+.area-resultado > .historico {
+  flex: 1 0 auto;
+}
+
 @media (max-width: 48rem) {
   .area-trabalho {
     grid-template-areas:
@@ -110,17 +113,15 @@
 
   .painel-resultado {
     grid-area: resultado;
-    background: var(--superficie);
     border-bottom: 1px solid var(--fio);
   }
 
   .historico {
     grid-area: historico;
-    background: var(--superficie);
   }
 }
 
-/* Tablet com toque: a coluna de entradas alarga para caber três campos com o botão ±. */
+/* Tablet com toque: a coluna de entradas alarga para caber os dois vetores com o botão ±. */
 @media (max-width: 75rem) and (min-width: 48.01rem) and (pointer: coarse) {
   .area-trabalho {
     grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
@@ -153,5 +154,13 @@
   .area-resultado {
     border-top: 0;
     border-left: 1px solid var(--fio);
+  }
+}
+
+/* Tablet de toque deitado (1024×768) também cai na regra do projetor: a coluna da
+   conta precisa de mais largura para os dois vetores com o botão ±. */
+@media (min-width: 60rem) and (max-width: 75rem) and (max-height: 50rem) and (pointer: coarse) {
+  .area-trabalho {
+    grid-template-columns: minmax(19rem, 21rem) minmax(0, 1fr) minmax(16rem, 18rem);
   }
 }

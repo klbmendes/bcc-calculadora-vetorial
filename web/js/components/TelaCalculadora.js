@@ -1,6 +1,5 @@
 import { provide, ref, onMounted, onBeforeUnmount } from 'vue';
 import BarraSuperior from './BarraSuperior.js';
-import SeletorOperacao from './SeletorOperacao.js';
 import PainelEntradas from './PainelEntradas.js';
 import AreaGrafico from './AreaGrafico.js';
 import PainelResultado from './PainelResultado.js';
@@ -10,14 +9,12 @@ import PainelAjuda from './PainelAjuda.js';
 import { useCalculadora } from '../composables/useCalculadora.js';
 import { useHistorico } from '../composables/useHistorico.js';
 import { useDesfazer } from '../composables/useDesfazer.js';
-import { lerNumero } from '../utils/numeros.js';
+import { subscrito } from '../utils/numeros.js';
 import { INTERFACE } from '../config.js';
 
 /** Elementos onde o teclado é do usuário (Ctrl+Z desfaz a digitação, não a ação). */
 const EDITAVEIS = 'input, textarea, [contenteditable="true"]';
 
-const DIGITOS_SUBSCRITOS = '₀₁₂₃₄₅₆₇₈₉';
-const subscrito = (numero) => String(numero).replace(/\d/g, (digito) => DIGITOS_SUBSCRITOS[digito]);
 const juntarComE = (itens) => (itens.length > 1 ? `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}` : itens[0]);
 
 /**
@@ -27,7 +24,7 @@ const juntarComE = (itens) => (itens.length > 1 ? `${itens.slice(0, -1).join(', 
 export default {
   name: 'TelaCalculadora',
   components: {
-    BarraSuperior, SeletorOperacao, PainelEntradas, AreaGrafico, PainelResultado, HistoricoCalculos,
+    BarraSuperior, PainelEntradas, AreaGrafico, PainelResultado, HistoricoCalculos,
     AvisoDesfazer, PainelAjuda,
   },
   props: {
@@ -43,13 +40,13 @@ export default {
       return (...argumentos) => {
         const antes = nucleo.instantaneo();
         acao(...argumentos);
-        desfazer.oferecer(mensagem, () => nucleo.aplicar(antes));
+        desfazer.oferecer(mensagem, () => nucleo.restaurar(antes));
       };
     }
 
     const calc = {
       ...nucleo,
-      zerar: protegida('Campos zerados.', nucleo.zerar),
+      zerar: protegida('Campos apagados.', nucleo.zerar),
       carregarExemplo: protegida('Exemplo carregado.', nucleo.carregarExemplo),
       trocarVetores: protegida('Vetores trocados.', nucleo.trocarVetores),
       restaurar: protegida('Cálculo do histórico reaberto.', nucleo.restaurar),
@@ -58,12 +55,7 @@ export default {
 
     /** Diminuir a dimensão descarta os últimos componentes: se havia algo neles, oferece desfazer. */
     function definirDimensao(nova) {
-      const descartados = nucleo.vetoresAtivos.value.flatMap((indice) =>
-        nucleo.campos.value[indice]
-          .slice(nova)
-          .map((valor, deslocamento) => (lerNumero(valor) ? `${nucleo.nomesVetores.value[indice]}${subscrito(nova + deslocamento + 1)}` : null))
-          .filter(Boolean),
-      );
+      const descartados = nucleo.componentesDescartados(nova).map(({ vetor, componente }) => `${vetor}${subscrito(componente)}`);
       if (!descartados.length) {
         nucleo.definirDimensao(nova);
         return;
@@ -107,14 +99,8 @@ export default {
   },
   template: `
     <div class="app">
-      <BarraSuperior titulo="Calculadora Vetorial" subtitulo="Álgebra Linear">
-        <SeletorOperacao
-          :operacoes="calc.operacoes.value"
-          :selecionada="calc.operacao.value.id"
-          :disponivel="calc.operacaoDisponivel"
-          @selecionar="calc.selecionarOperacao"
-        />
-      </BarraSuperior>
+      <BarraSuperior titulo="Calculadora Vetorial" subtitulo="álgebra linear" />
+
       <main id="area-trabalho" class="area-trabalho">
         <PainelEntradas />
         <AreaGrafico />

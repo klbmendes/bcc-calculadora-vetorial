@@ -1,7 +1,7 @@
 import BotaoTema from './BotaoTema.js';
 import BotaoAjuda from './BotaoAjuda.js';
 
-/** Barra do topo: identidade à esquerda, navegação no centro (slot), tema à direita. */
+/** Cabeçalho da folha: o nome do app à esquerda, ajuda e tema como palavras à direita. */
 export default {
   name: 'BarraSuperior',
   components: { BotaoTema, BotaoAjuda },
@@ -11,16 +11,10 @@ export default {
   },
   template: `
     <header class="barra-superior">
-      <div class="barra-superior__marca">
-        <img src="assets/icone.svg" alt="" width="28" height="28">
-        <div>
-          <h1 class="barra-superior__titulo">{{ titulo }}</h1>
-          <p v-if="subtitulo" class="barra-superior__subtitulo">{{ subtitulo }}</p>
-        </div>
-      </div>
-      <div class="barra-superior__navegacao">
-        <slot />
-      </div>
+      <h1 class="barra-superior__marca">
+        <span class="barra-superior__titulo">{{ titulo }}</span>
+        <span v-if="subtitulo" class="barra-superior__subtitulo">{{ subtitulo }}</span>
+      </h1>
       <div class="barra-superior__acoes">
         <BotaoAjuda />
         <BotaoTema />

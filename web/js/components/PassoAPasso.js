@@ -1,4 +1,6 @@
+import { ref, onMounted, onUpdated, nextTick } from 'vue';
 import FormulaKatex from './FormulaKatex.js';
+import { encaixarNaPauta } from '../utils/pauta.js';
 
 let proximaLista = 0;
 
@@ -26,7 +28,19 @@ export default {
     function sair() {
       emit('destacar', null);
     }
-    return { idDe, entrar, sair };
+    // Contas com fração ocupam mais de uma linha: a altura é arredondada para a pauta.
+    const contas = ref([]);
+    async function encaixar() {
+      await nextTick();
+      requestAnimationFrame(() => contas.value.forEach(encaixarNaPauta));
+    }
+    onMounted(() => {
+      encaixar();
+      document.fonts?.ready.then(encaixar);
+    });
+    onUpdated(encaixar);
+
+    return { idDe, entrar, sair, contas };
   },
   template: `
     <ol class="passo-a-passo">
@@ -46,10 +60,10 @@ export default {
         @focus="entrar(passo)"
         @blur="sair"
       >
-        <span class="passo-a-passo__numero" aria-hidden="true">{{ indice + 1 }}</span>
+        <span class="passo-a-passo__numero" aria-hidden="true">({{ indice + 1 }})</span>
         <div class="passo-a-passo__conteudo">
           <span :id="idDe(indice, 'descricao')" class="passo-a-passo__descricao">{{ passo.descricao }}</span>
-          <span :id="idDe(indice, 'conta')" class="passo-a-passo__conta" tabindex="-1"><FormulaKatex :latex="passo.latex" /></span>
+          <span :ref="(el) => (contas[indice] = el)" :id="idDe(indice, 'conta')" class="passo-a-passo__conta" tabindex="-1"><FormulaKatex :latex="passo.latex" /></span>
         </div>
       </li>
     </ol>

@@ -8,13 +8,19 @@ const formatadorCientifico = new Intl.NumberFormat(INTERFACE.locale, {
   maximumFractionDigits: INTERFACE.casasDecimais,
 });
 
+/**
+ * Decimal com sinal e expoente opcionais. Number() sozinho aceitaria "0x10", "0b11"
+ * e "Infinity", que o campo mostraria como digitados mas a conta leria como outro valor.
+ */
+const DECIMAL = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+
 /** Converte o texto digitado em número. Aceita vírgula ou ponto decimal e o menos tipográfico (−). */
 export function lerNumero(texto) {
   const normalizado = String(texto ?? '')
     .replace(/\s/g, '')
     .replace(/[−–]/g, '-')
     .replace(',', '.');
-  if (normalizado === '' || normalizado === '-' || normalizado === '.') {
+  if (!DECIMAL.test(normalizado)) {
     return null;
   }
   const numero = Number(normalizado);
@@ -51,6 +57,19 @@ function latexNumero(valor) {
   const [mantissa, expoente] = formatarNumero(valor).split('E');
   const texto = mantissa.replace(',', '{,}');
   return expoente === undefined ? texto : `${texto} \\times 10^{${expoente}}`;
+}
+
+const DIGITOS_SOBRESCRITOS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const DIGITOS_SUBSCRITOS = '₀₁₂₃₄₅₆₇₈₉';
+
+/** Expoente em texto puro, para onde não cabe KaTeX (como um <option>): 3 → ³. */
+export function sobrescrito(numero) {
+  return String(numero).replace(/\d/g, (digito) => DIGITOS_SOBRESCRITOS[digito]);
+}
+
+/** Índice em texto puro, para avisos em texto (como "a₃"): 3 → ₃. */
+export function subscrito(numero) {
+  return String(numero).replace(/\d/g, (digito) => DIGITOS_SUBSCRITOS[digito]);
 }
 
 export function formatarTupla(valores) {

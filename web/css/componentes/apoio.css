@@ -132,7 +132,7 @@
   font-weight: 700;
 }
 
-/* Operações: símbolo sobre o nome, como nas abas compactas (nomes longos não quebram ao lado do símbolo). */
+/* Operações: símbolo sobre o nome, como na lista de operações (nomes longos não quebram ao lado do símbolo). */
 .ajuda__lista--operacoes dt {
   flex-direction: column;
   align-items: flex-start;

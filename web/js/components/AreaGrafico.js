@@ -9,7 +9,7 @@ import { useTema } from '../composables/useTema.js';
 import { useConsultaMidia } from '../composables/useConsultaMidia.js';
 import { GRAFICO, TOKENS_GRAFICO } from '../config.js';
 import { lerToken } from '../utils/tokens.js';
-import { formatarTupla, latexTupla, lerNumero } from '../utils/numeros.js';
+import { formatarTupla, latexTupla } from '../utils/numeros.js';
 
 const ID_RESULTADO = 'resultado';
 
@@ -84,18 +84,13 @@ export default {
     /** Vetores ainda incompletos: continuam na legenda, esmaecidos, dizendo o que falta. */
     const vetoresIncompletos = computed(() =>
       calc.vetoresAtivos.value
-        .filter((_, posicao) => calc.vetoresDesenhaveis.value[posicao] === null)
-        .map((indice) => {
-          const nome = calc.nomesVetores.value[indice];
-          const faltam = calc.campos.value[indice]
-            .map((campo, componente) => (lerNumero(campo) === null ? `${nome}_{${componente + 1}}` : null))
-            .filter(Boolean);
-          return {
-            id: `vetor-${indice}`,
-            token: TOKENS_GRAFICO.vetor(indice),
-            latex: `\\vec{${nome}}\\colon\\ \\text{falta }${faltam.join(',\\ ')}`,
-          };
-        }),
+        .map((indice, posicao) => ({ indice, faltam: calc.faltantes.value[posicao] }))
+        .filter(({ faltam }) => faltam.length)
+        .map(({ indice, faltam }) => ({
+          id: `vetor-${indice}`,
+          token: TOKENS_GRAFICO.vetor(indice),
+          latex: `\\vec{${calc.nomesVetores.value[indice]}}\\colon\\ \\text{falta }${faltam.join(',\\ ')}`,
+        })),
     );
 
     /** O resultado na legenda diz de onde veio: c = a + b = (…). */
@@ -227,10 +222,6 @@ export default {
             <FormulaKatex :latex="resultadoIndisponivel.latex" />
           </li>
         </ul>
-        <p v-if="explicacaoDaConstrucao" class="painel-grafico__construcao">
-          <span class="painel-grafico__amostra-construcao" aria-hidden="true"></span>
-          <TextoMatematico :texto="explicacaoDaConstrucao" />
-        </p>
         <button v-if="desenhavel" type="button" class="botao botao--icone botao--discreto"
                 aria-label="Centralizar a vista" title="Centralizar a vista" @click="centralizar">
           <Icone nome="centralizar" />
@@ -251,6 +242,10 @@ export default {
           </button>
         </template>
       </div>
+
+      <p v-if="explicacaoDaConstrucao" class="painel-grafico__figura">
+        <b>Figura 1.</b> <TextoMatematico :texto="explicacaoDaConstrucao" />
+      </p>
 
       <footer v-if="dica" class="painel-grafico__rodape">{{ dica }}</footer>
     </section>

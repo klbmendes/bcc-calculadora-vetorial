@@ -1,12 +1,12 @@
+/* Cabeçalho da folha: nome do app e duas palavras de ação. Sem ícones nem abas. */
 .barra-superior {
   position: sticky;
   top: 0;
   z-index: 10;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "marca navegacao acoes";
+  display: flex;
   align-items: center;
-  gap: var(--esp-5);
+  justify-content: space-between;
+  gap: var(--esp-4);
   min-height: var(--altura-barra);
   padding: 0 var(--esp-5);
   background: var(--superficie);
@@ -14,74 +14,44 @@
 }
 
 .barra-superior__marca {
-  grid-area: marca;
   display: flex;
-  align-items: center;
-  gap: var(--esp-3);
-}
-
-.barra-superior__marca img {
-  display: block;
-  border-radius: var(--raio-sm);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--esp-3);
+  font-size: var(--texto-md);
+  font-weight: 400;
 }
 
 .barra-superior__titulo {
+  white-space: nowrap;
   font-size: var(--texto-md);
   font-weight: 800;
-  line-height: 1.15;
   letter-spacing: -0.01em;
 }
 
 .barra-superior__subtitulo {
-  font-size: var(--texto-xs);
+  font-size: var(--texto-sm);
   color: var(--tinta-fraca);
-  line-height: 1.2;
-}
-
-.barra-superior__navegacao {
-  grid-area: navegacao;
-  display: flex;
-  justify-content: center;
-  min-width: 0;
-}
-
-.barra-superior__acoes {
-  grid-area: acoes;
-}
-
-@media (max-width: 75rem) {
-  .barra-superior {
-    position: static;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "marca acoes"
-      "navegacao navegacao";
-    row-gap: var(--esp-2);
-    padding-block: var(--esp-2) var(--esp-3);
-  }
-
-  .barra-superior__navegacao {
-    justify-content: flex-start;
-  }
 }
 
 .barra-superior__acoes {
   display: flex;
   align-items: center;
-  gap: var(--esp-1);
+  gap: var(--esp-5);
 }
 
-/* Projetor (ex.: 1024×768): uma barra só, com marca, operações e ações na mesma linha,
-   para o gráfico ganhar a altura que a segunda linha tomava. */
-@media (min-width: 60rem) and (max-width: 75rem) and (max-height: 50rem) {
+@media (max-width: 48rem) {
   .barra-superior {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "marca navegacao acoes";
-    gap: var(--esp-3);
-    padding-block: var(--esp-1);
+    position: static;
+    padding-inline: var(--esp-4);
   }
 
-  .barra-superior__subtitulo {
+  .barra-superior__subtitulo,
+  .barra-superior__extra {
     display: none;
+  }
+
+  .barra-superior__acoes {
+    gap: var(--esp-4);
   }
 }

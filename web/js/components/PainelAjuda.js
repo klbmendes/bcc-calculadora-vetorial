@@ -5,9 +5,9 @@ import TextoMatematico from './TextoMatematico.js';
 
 /** Atalhos de teclado mostrados na ajuda. As teclas reais ficam nos componentes que as tratam. */
 const ATALHOS_FIXOS = [
-  { teclas: ['←', '→'], acao: 'Percorre as operações e as dimensões' },
+  { teclas: ['↑', '↓'], acao: 'Percorrem a lista de operações e a de dimensões' },
   { teclas: ['Enter'], acao: 'Vai para o próximo campo' },
-  { teclas: ['Ctrl', 'Z'], acao: 'Desfaz zerar, exemplo, trocar, reabrir ou limpar o histórico' },
+  { teclas: ['Ctrl', 'Z'], acao: 'Desfaz apagar, usar exemplo, trocar, reabrir uma conta, limpar as contas ou diminuir a dimensão' },
   { teclas: ['Setas'], acao: 'No gráfico: move a vista (2D) ou gira (3D)' },
   { teclas: ['+', '−'], acao: 'No gráfico: aproxima e afasta' },
   { teclas: ['0'], acao: 'No gráfico: centraliza a vista' },
@@ -46,7 +46,7 @@ export default {
 
     // O intervalo de Alt+n acompanha o catálogo: com mais operações, a ajuda se atualiza sozinha.
     const atalhos = computed(() => [
-      { teclas: ['Alt', `1…${calc.operacoes.value.length}`], acao: 'Escolhe a operação pela posição na barra' },
+      { teclas: ['Alt', `1…${calc.operacoes.value.length}`], acao: 'Escolhe a operação pela posição na lista' },
       ...ATALHOS_FIXOS,
     ]);
 
@@ -65,9 +65,9 @@ export default {
         <section class="ajuda__secao">
           <h3 class="rotulo-secao">Em três passos</h3>
           <ol class="ajuda__passos">
-            <li>Escolha a operação na barra e a dimensão dos vetores.</li>
+            <li>Escolha a dimensão e toque no sinal da conta para trocar a operação.</li>
             <li>Digite os componentes; a conta é refeita a cada mudança.</li>
-            <li>Passe o mouse (ou o foco) num passo para ver no gráfico o componente que ele calcula.</li>
+            <li>Passe o mouse (ou o foco) numa conta da solução para ver no gráfico o componente que ela calcula.</li>
           </ol>
         </section>
 

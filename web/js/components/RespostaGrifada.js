@@ -1,6 +1,5 @@
 import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import FormulaKatex from './FormulaKatex.js';
-import Icone from './Icone.js';
 import { INTERFACE } from '../config.js';
 
 /**
@@ -10,7 +9,7 @@ import { INTERFACE } from '../config.js';
  */
 export default {
   name: 'RespostaGrifada',
-  components: { FormulaKatex, Icone },
+  components: { FormulaKatex },
   props: {
     latex: { type: String, required: true },
   },
@@ -55,12 +54,14 @@ export default {
   template: `
     <div class="resposta-grifada">
       <p ref="linha" class="resposta">
+        <span class="resposta__rotulo">Resposta.</span>
         <span :key="latex" class="resposta__grifo"><FormulaKatex :latex="latex" /></span>
       </p>
-      <button type="button" class="botao botao--discreto resposta-grifada__copiar" @click="copiar">
-        <Icone :nome="copia === 'copiado' ? 'concluir' : 'copiar'" />
-        <span aria-live="polite">{{ copia === 'copiado' ? 'Copiado' : copia === 'falhou' ? 'Não foi possível copiar' : 'Copiar LaTeX' }}</span>
-      </button>
+      <p>
+        <button type="button" class="link-acao" @click="copiar">
+          <span aria-live="polite">{{ copia === 'copiado' ? 'LaTeX copiado' : copia === 'falhou' ? 'não foi possível copiar' : 'copiar LaTeX' }}</span>
+        </button>
+      </p>
     </div>
   `,
 };

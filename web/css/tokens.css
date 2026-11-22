@@ -16,6 +16,11 @@
   --papel-grafico: #FFFFFF;
   --grade: #E1EAF4;
   --grade-forte: #C3D5E8;
+  /* Folha pautada: as colunas da conta e da solução são escritas como no caderno. */
+  --pauta: #D6E3F0;
+  --margem: #E6A7A7;
+  --linha: 2rem;
+  --margem-folha: 2.5rem;
 
   /* Tinta */
   --tinta: #161D2B;
@@ -77,6 +82,13 @@
   --duracao-grifo: 520ms;
 }
 
+/* No toque, a pauta fica mais espaçada: cada linha é um alvo de pelo menos 44px. */
+@media (pointer: coarse) {
+  :root {
+    --linha: 2.75rem;
+  }
+}
+
 :root[data-tema="escuro"] {
   color-scheme: dark;
   --papel: #0F141D;
@@ -86,6 +98,8 @@
   --papel-grafico: #121A26;
   --grade: #1C2635;
   --grade-forte: #2A384C;
+  --pauta: #1F2A3A;
+  --margem: #6B3440;
   --tinta: #E9EDF4;
   --tinta-suave: #B0BACB;
   --tinta-fraca: #8C97AA;

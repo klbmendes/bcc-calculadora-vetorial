@@ -22,7 +22,12 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
   const campos = ref(estadoInicial.campos);
   const campoEscalar = ref(estadoInicial.campoEscalar);
 
-  const resultado = ref(null);
+  const ultimaResposta = ref(null);
+  // Ao trocar de operação, a resposta anterior não aparece sob o nome da nova enquanto
+  // o recálculo não chega: só vale a resposta da operação selecionada.
+  const resultado = computed(() =>
+    ultimaResposta.value?.operacao === operacaoId.value ? ultimaResposta.value : null,
+  );
   const erro = ref(null);
   const carregando = ref(false);
   const componenteDestacado = ref(null);
@@ -76,9 +81,28 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
     componenteDestacado.value = null;
   }
 
-  function definirDimensao(nova) {
+  function limitarDimensao(nova) {
     const { minima, maxima } = limitesDimensao.value;
-    const limitada = Math.min(maxima, Math.max(minima, nova));
+    return Math.min(maxima, Math.max(minima, nova));
+  }
+
+  /**
+   * Componentes preenchidos (diferentes de zero) que somem ao ir para a dimensão
+   * `nova`, em todos os vetores, inclusive os que a operação atual não usa.
+   * @returns {{ vetor: string, componente: number }[]}  componente com índice base 1
+   */
+  function componentesDescartados(nova) {
+    const limitada = limitarDimensao(nova);
+    return numeros.value.flatMap((vetor, indice) =>
+      vetor
+        .slice(limitada)
+        .map((valor, deslocamento) => (valor ? { vetor: nomesVetores.value[indice], componente: limitada + deslocamento + 1 } : null))
+        .filter(Boolean),
+    );
+  }
+
+  function definirDimensao(nova) {
+    const limitada = limitarDimensao(nova);
     if (limitada === dimensao.value) {
       return;
     }
@@ -122,7 +146,7 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
   async function calcular() {
     controlador?.abort();
     if (!entradaCompleta.value || incompatibilidade.value) {
-      resultado.value = null;
+      ultimaResposta.value = null;
       erro.value = null;
       carregando.value = false;
       return;
@@ -138,14 +162,14 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
     carregando.value = true;
     try {
       const resposta = await executarOperacao(operacao.value.id, entrada, sinal);
-      resultado.value = resposta;
+      ultimaResposta.value = resposta;
       erro.value = null;
       aoCalcular?.(fotografia(resposta));
     } catch (falha) {
       if (sinal.aborted) {
         return;
       }
-      resultado.value = null;
+      ultimaResposta.value = null;
       erro.value = falha instanceof ErroApi
         ? falha.message
         : 'O cálculo não terminou. Tente de novo; se continuar, reinicie o programa Java.';
@@ -180,20 +204,17 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
     return JSON.parse(JSON.stringify(estadoAtual()));
   }
 
-  function aplicar(estado) {
-    restaurar(estado);
-  }
-
-  /** Componentes que faltam (ou não são número), em LaTeX: a_{2}, b_{1}, k. */
-  const pendencias = computed(() => {
-    const lista = vetoresAtivos.value.flatMap((indice) =>
+  /** Por vetor ativo, os componentes que faltam (ou não são número), em LaTeX: a_{2}. */
+  const faltantes = computed(() =>
+    vetoresAtivos.value.map((indice) =>
       camposInvalidos.value[indice]
         .map((invalido, componente) => (invalido ? `${nomesVetores.value[indice]}_{${componente + 1}}` : null))
         .filter(Boolean),
-    );
-    if (escalarInvalido.value) lista.push('k');
-    return lista;
-  });
+    ),
+  );
+
+  /** Tudo o que falta para calcular, em LaTeX: a_{2}, b_{1}, k. */
+  const pendencias = computed(() => [...faltantes.value.flat(), ...(escalarInvalido.value ? ['k'] : [])]);
 
   function estadoAtual() {
     return {
@@ -265,13 +286,14 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
     operacaoDisponivel,
     selecionarOperacao,
     definirDimensao,
+    componentesDescartados,
     atualizarCampo,
     trocarVetores,
     zerar,
     carregarExemplo,
     restaurar,
     instantaneo,
-    aplicar,
+    faltantes,
     pendencias,
     recalcular: calcular,
   };

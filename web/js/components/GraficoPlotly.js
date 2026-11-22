@@ -36,16 +36,39 @@ export default {
     // O Plotly só anima entre figuras do mesmo tipo: de 2D para 3D (ou para barras) a
     // transição quebra por dentro, então o gráfico é recriado do zero.
     let tipoAtual = null;
+    // Promessa do último desenho: só se limpa o gráfico depois que a animação termina,
+    // senão o Plotly continua a transição num elemento já desmontado.
+    let ultimoDesenho = Promise.resolve();
+    /** Recriações na fila (2D → 3D → 2D rápido enfileira duas). */
+    let recriacoes = 0;
     const tipoDaFigura = (figura) => (figura.layout.scene ? 'espaco' : figura.data.some((t) => t.type === 'bar') ? 'barras' : 'plano');
 
     function desenhar() {
       if (estado.value !== 'pronto' || !alvo.value) return;
+      const elemento = alvo.value;
+      const config = () => ({ ...CONFIG_PLOTLY, ...props.opcoes });
       const tipo = tipoDaFigura(props.figura);
-      const metodo = tipo === tipoAtual ? 'react' : 'newPlot';
-      if (metodo === 'newPlot') window.Plotly.purge(alvo.value);
+      if (tipo === tipoAtual) {
+        // Enquanto o gráfico é recriado, ele já vai sair com a figura mais recente.
+        if (recriacoes) return;
+        // Atualizações seguidas (digitação) não esperam: o Plotly interrompe a animação anterior.
+        ultimoDesenho = window.Plotly.react(elemento, props.figura.data, props.figura.layout, config())
+          .then(tornarBarraAcessivel);
+        return;
+      }
       tipoAtual = tipo;
-      window.Plotly[metodo](alvo.value, props.figura.data, props.figura.layout, { ...CONFIG_PLOTLY, ...props.opcoes })
-        .then(tornarBarraAcessivel);
+      recriacoes += 1;
+      ultimoDesenho = ultimoDesenho
+        .catch(() => {})
+        .then(() => {
+          window.Plotly.purge(elemento);
+          return window.Plotly.newPlot(elemento, props.figura.data, props.figura.layout, config());
+        })
+        .then(tornarBarraAcessivel, (falha) => {
+          tipoAtual = null; // o próximo desenho tenta recriar de novo
+          throw falha;
+        })
+        .finally(() => (recriacoes -= 1));
     }
 
     // A barra do Plotly usa links sem nome e sem foco: viram botões nomeados,
@@ -103,7 +126,9 @@ export default {
 
     onBeforeUnmount(() => {
       observador?.disconnect();
-      if (estado.value === 'pronto') window.Plotly.purge(alvo.value);
+      if (estado.value !== 'pronto') return;
+      const elemento = alvo.value;
+      ultimoDesenho.catch(() => {}).then(() => window.Plotly.purge(elemento));
     });
 
     return { alvo, estado, preparar, aoTeclar };

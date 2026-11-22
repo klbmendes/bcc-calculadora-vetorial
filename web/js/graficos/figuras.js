@@ -77,10 +77,19 @@ function figura2d(series, destaque, cores, revisaoVista, compacto, animar, geome
     fixedrange: false,
   });
 
+  // Setas na ponta dos eixos, como no caderno: presas à borda do desenho e à linha do zero.
+  const setasDosEixos = [
+    { x: 1, xref: 'paper', y: 0, yref: 'y', ax: -18, ay: 0 },
+    { x: 0, xref: 'x', y: 1, yref: 'paper', ax: 0, ay: 18 },
+  ].map((seta) => ({
+    ...seta, text: '', showarrow: true, arrowhead: 2, arrowsize: 1.1, arrowwidth: 1.5, arrowcolor: cores.tintaSuave,
+  }));
+
   return {
     data,
     layout: {
       ...layoutBase(cores, revisaoVista),
+      annotations: setasDosEixos,
       xaxis: eixo(GRAFICO.nomesEixos[0], 0),
       yaxis: { ...eixo(GRAFICO.nomesEixos[1], 1), scaleanchor: 'x', scaleratio: 1 },
       dragmode: 'pan',

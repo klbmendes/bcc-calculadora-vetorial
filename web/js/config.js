@@ -48,7 +48,6 @@ export const TEMAS = Object.freeze({
   ciclo: ['sistema', 'claro', 'escuro'],
   padrao: 'sistema',
   rotulos: { sistema: 'segue o sistema', claro: 'claro', escuro: 'escuro' },
-  icones: { sistema: 'sistema', claro: 'sol', escuro: 'lua' },
 });
 
 /** Nomes dos tokens CSS usados pelo gráfico (os valores ficam em css/tokens.css). */

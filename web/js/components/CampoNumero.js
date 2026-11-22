@@ -63,6 +63,7 @@ export default {
   template: `
     <span class="campo-numero">
       <input
+        class="na-linha"
         :value="valor"
         type="text"
         inputmode="decimal"
