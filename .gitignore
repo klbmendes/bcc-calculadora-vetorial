@@ -1,12 +1,14 @@
 # Classes compiladas: geradas por executar.cmd / executar.sh (javac -d bin)
 bin/
 
-# Rascunhos e capturas do processo de design (impeccable)
-.impeccable/mocks/
-.impeccable/questions/
-.impeccable/review/
-.impeccable/critique/
-.impeccable/config.local.json
+# Arquivos de trabalho das ferramentas de IA (impeccable, Claude Code): caches,
+# críticas, maquetes e configuração local. A documentação que vale para o projeto
+# fica em DESIGN.md e PRODUCT.md, que continuam versionados.
+.impeccable/
+.claude/
 
 # Páginas temporárias de captura
 web/_*.html
+
+# Dependências de desenvolvimento (npm), se algum dia forem instaladas
+node_modules/
