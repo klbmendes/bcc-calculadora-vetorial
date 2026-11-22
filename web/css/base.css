@@ -143,33 +143,32 @@ button:disabled {
    do texto (--base-na-linha, medida do topo da linha), e não no meio do vão. */
 .folha {
   --base-na-linha: calc(var(--linha) / 2 + 0.45rem);
+  /* A pauta é a mesma nas duas folhas; só a margem vermelha muda. */
+  --pauta-folha: repeating-linear-gradient(transparent 0 calc(var(--linha) - 1px), var(--pauta) calc(var(--linha) - 1px) var(--linha));
+  --posicao-pauta: 0 calc(var(--base-na-linha) - var(--linha) + 1px);
+  --margem-vermelha: linear-gradient(90deg,
+    transparent var(--margem-folha),
+    var(--margem) var(--margem-folha),
+    var(--margem) calc(var(--margem-folha) + 1.5px),
+    transparent calc(var(--margem-folha) + 1.5px));
   padding-block: var(--linha);
   padding-inline: calc(var(--margem-folha) + var(--esp-4)) var(--esp-5);
   line-height: var(--linha);
-  background:
-    linear-gradient(90deg,
-      transparent var(--margem-folha),
-      var(--margem) var(--margem-folha),
-      var(--margem) calc(var(--margem-folha) + 1.5px),
-      transparent calc(var(--margem-folha) + 1.5px)),
-    repeating-linear-gradient(transparent 0 calc(var(--linha) - 1px), var(--pauta) calc(var(--linha) - 1px) var(--linha)),
-    var(--superficie);
-  background-position: 0 0, 0 calc(var(--base-na-linha) - var(--linha) + 1px), 0 0;
+  background: var(--margem-vermelha), var(--pauta-folha), var(--superficie);
+  background-position: 0 0, var(--posicao-pauta), 0 0;
   background-attachment: local;
 }
 
 /* Folha sem margem vermelha (a da solução, à direita): só a pauta. */
 .folha--sem-margem {
   padding-inline: var(--esp-5);
-  background:
-    repeating-linear-gradient(transparent 0 calc(var(--linha) - 1px), var(--pauta) calc(var(--linha) - 1px) var(--linha)),
-    var(--superficie);
-  background-position: 0 calc(var(--base-na-linha) - var(--linha) + 1px), 0 0;
+  background: var(--pauta-folha), var(--superficie);
+  background-position: var(--posicao-pauta), 0 0;
   background-attachment: local;
 }
 
-/* Traço que fica em cima da linha da pauta (campos, escolhas): desenhado como
-   fundo na altura da base do texto, não como borda no pé da caixa. */
+/* Traço dos campos e das escolhas, logo abaixo da linha da pauta (2px), para não
+   cortar o pé dos algarismos: desenhado como fundo, não como borda no pé da caixa. */
 .na-linha {
   --cor-traco: var(--tinta-suave);
   height: var(--linha);

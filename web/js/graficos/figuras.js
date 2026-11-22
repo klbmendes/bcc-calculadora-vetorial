@@ -134,6 +134,12 @@ function figura3d(series, destaque, cores, revisaoVista, compacto, geometria) {
   const passo = passoDaGrade(maior, compacto);
   const data = [];
 
+  // Referência que a caixa sozinha não dá, como no livro: o chão quadriculado em z = 0,
+  // os três eixos saindo da origem com os números ao longo deles e, para cada vetor,
+  // a sombra no chão com a altura pontilhada até a ponta.
+  data.push(...chaoQuadriculado(limites, passo, cores), ...eixosPelaOrigem(limites, maior, passo, cores));
+  for (const serie of series) data.push(...sombraNoChao(serie, cores));
+
   for (const serie of seriesDestacadas(series, destaque)) {
     data.push(...grifoNoEixo3d(serie, destaque.componente, cores));
   }
@@ -161,7 +167,8 @@ function figura3d(series, destaque, cores, revisaoVista, compacto, geometria) {
         {
           type: 'scatter3d', mode: 'text', hoverinfo: 'skip',
           x: [x * 1.12], y: [y * 1.12], z: [z * 1.12],
-          text: [`<b>${serie.rotulo}</b>`],
+          // No espaço a ponta diz as coordenadas: ler (6; 4; 3) numa perspectiva é difícil.
+          text: [`<b>${serie.rotulo}</b> ${formatarTupla(serie.valores)}`],
           textfont: { color: serie.cor, size: 17, family: cores.fonte },
         },
       );
@@ -171,19 +178,18 @@ function figura3d(series, destaque, cores, revisaoVista, compacto, geometria) {
   data.push(...geometria.planos.map((plano) => plano3d(plano)));
   data.push(...geometria.linhas.filter((l) => !l.abaixo).map((l) => traco3d(l, cores)));
 
-  const eixo = (nome, indice) => ({
+  // A caixa some (sem paredes, grade nem números nas bordas): a referência é o chão
+  // quadriculado e os eixos pela origem, com nome e números neles mesmos.
+  const eixo = (indice) => ({
     range: limites[indice],
-    dtick: passo,
-    gridcolor: cores.gradeForte,
-    zerolinecolor: cores.tintaSuave,
-    showbackground: true,
-    backgroundcolor: cores.fundo,
-    title: { text: nome, font: { size: GRAFICO.tamanhoTituloEixo, color: cores.tintaSuave } },
-    tickfont: { color: cores.tintaSuave },
+    showgrid: false,
+    zeroline: false,
+    showbackground: false,
+    showticklabels: false,
+    title: { text: '' },
     showspikes: false,
   });
 
-  const [nomeX, nomeY, nomeZ] = GRAFICO.nomesEixos;
   return {
     data,
     layout: {
@@ -191,9 +197,9 @@ function figura3d(series, destaque, cores, revisaoVista, compacto, geometria) {
       // Folga no topo para a última marcação do eixo z não ser cortada.
       margin: { l: 0, r: 0, t: 32, b: 0 },
       scene: {
-        xaxis: eixo(nomeX, 0),
-        yaxis: eixo(nomeY, 1),
-        zaxis: eixo(nomeZ, 2),
+        xaxis: eixo(0),
+        yaxis: eixo(1),
+        zaxis: eixo(2),
         // Escala igual nos três eixos: cada lado da caixa é proporcional à sua extensão.
         aspectmode: 'manual',
         aspectratio: { x: extensoes[0] / maior, y: extensoes[1] / maior, z: extensoes[2] / maior },
@@ -203,6 +209,114 @@ function figura3d(series, destaque, cores, revisaoVista, compacto, geometria) {
       },
     },
   };
+}
+
+/** Múltiplos do passo dentro da faixa [minimo, maximo]. */
+const marcas = (minimo, maximo, passo) => {
+  const lista = [];
+  for (let valor = Math.ceil(minimo / passo) * passo; valor <= maximo + 1e-9; valor += passo) lista.push(Number(valor.toFixed(10)));
+  return lista;
+};
+
+/**
+ * O chão do espaço: o plano xy em z = 0, levemente tingido, com o quadriculado no
+ * mesmo passo dos números dos eixos. É onde caem as sombras dos vetores.
+ */
+function chaoQuadriculado(limites, passo, cores) {
+  const [[x0, x1], [y0, y1]] = limites;
+  // Uma linha por marca, num único traço: null separa os segmentos.
+  const grade = { x: [], y: [], z: [] };
+  for (const x of marcas(x0, x1, passo)) {
+    grade.x.push(x, x, null); grade.y.push(y0, y1, null); grade.z.push(0, 0, null);
+  }
+  for (const y of marcas(y0, y1, passo)) {
+    grade.x.push(x0, x1, null); grade.y.push(y, y, null); grade.z.push(0, 0, null);
+  }
+  return [
+    {
+      type: 'mesh3d', hoverinfo: 'skip', showscale: false,
+      x: [x0, x1, x1, x0], y: [y0, y0, y1, y1], z: [0, 0, 0, 0],
+      i: [0, 0], j: [1, 2], k: [2, 3],
+      color: cores.gradeForte, opacity: 0.2, flatshading: true,
+    },
+    {
+      type: 'scatter3d', mode: 'lines', hoverinfo: 'skip', ...grade,
+      line: { color: cores.gradeForte, width: 1 },
+    },
+  ];
+}
+
+/**
+ * Os eixos x, y e z como linhas pela origem, com seta e nome na ponta positiva e os
+ * números ao longo de cada um (no mesmo passo do chão), como no livro.
+ */
+function eixosPelaOrigem(limites, maior, passo, cores) {
+  const posicaoDosNumeros = ['bottom center', 'bottom center', 'middle left'];
+  return GRAFICO.nomesEixos.flatMap((nome, indice) => {
+    const [minimo, maximo] = limites[indice];
+    const ponto = (valor) => [0, 1, 2].map((eixo) => (eixo === indice ? valor : 0));
+    const [x0, y0, z0] = ponto(minimo);
+    // Tudo dentro da faixa do eixo (o Plotly corta o que passa dela) e a ponta nunca
+    // antes da origem, mesmo quando outro eixo é muito mais longo que este.
+    const [x1, y1, z1] = ponto(Math.max(0, maximo - (maximo - minimo) * 0.08));
+    const direcao = ponto(1);
+    const rotulo = ponto(maximo);
+    return [
+      {
+        type: 'scatter3d', mode: 'lines', hoverinfo: 'skip',
+        x: [x0, x1], y: [y0, y1], z: [z0, z1],
+        line: { color: cores.tintaSuave, width: 3 },
+      },
+      {
+        type: 'cone', hoverinfo: 'skip', showscale: false,
+        x: [x1], y: [y1], z: [z1], u: [direcao[0]], v: [direcao[1]], w: [direcao[2]],
+        anchor: 'tip', sizemode: 'absolute', sizeref: maior * GRAFICO.proporcaoPonta3d * 0.6,
+        colorscale: [[0, cores.tintaSuave], [1, cores.tintaSuave]],
+      },
+      {
+        type: 'scatter3d', mode: 'text', hoverinfo: 'skip',
+        x: [rotulo[0]], y: [rotulo[1]], z: [rotulo[2]],
+        text: [`<i>${nome}</i>`],
+        textfont: { color: cores.tinta, size: GRAFICO.tamanhoTituloEixo, family: cores.fonte },
+      },
+      numerosDoEixo(indice, marcas(minimo, maximo - passo / 2, passo).filter((valor) => valor !== 0), posicaoDosNumeros[indice], cores),
+    ];
+  });
+}
+
+/** Números de um eixo, escritos sobre ele (o 0 da origem fica de fora, para não repetir). */
+function numerosDoEixo(indice, valores, posicao, cores) {
+  const coordenada = (eixo) => valores.map((valor) => (eixo === indice ? valor : 0));
+  return {
+    type: 'scatter3d', mode: 'markers+text', hoverinfo: 'skip',
+    x: coordenada(0), y: coordenada(1), z: coordenada(2),
+    marker: { size: 2, color: cores.tintaSuave },
+    text: valores.map(formatarNumero), textposition: posicao,
+    textfont: { color: cores.tintaSuave, size: GRAFICO.tamanhoTexto - 2, family: cores.fonte },
+  };
+}
+
+/**
+ * Sombra do vetor no chão (da origem até (x, y, 0)) e a altura pontilhada da ponta
+ * até a sombra: é o que deixa ver se o vetor sobe ou desce e quanto. Um vetor no
+ * próprio chão (z = 0) ou sobre o eixo z (x = y = 0) não ganha sombra: ela
+ * coincidiria com ele ou teria comprimento zero.
+ */
+function sombraNoChao(serie, cores) {
+  const [x, y, z] = serie.valores;
+  if (z === 0 || (x === 0 && y === 0)) return [];
+  return [
+    {
+      type: 'scatter3d', mode: 'lines', hoverinfo: 'skip',
+      x: [0, x], y: [0, y], z: [0, 0],
+      line: { color: serie.cor, width: 2 }, opacity: 0.35,
+    },
+    {
+      type: 'scatter3d', mode: 'lines', hoverinfo: 'skip',
+      x: [x, x], y: [y, y], z: [z, 0],
+      line: { color: cores.tintaSuave, width: 2, dash: 'dot' },
+    },
+  ];
 }
 
 function grifoNoEixo3d(serie, componente, cores) {

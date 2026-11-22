@@ -158,7 +158,7 @@
 }
 
 /* Tablet de toque deitado (1024×768) também cai na regra do projetor: a coluna da
-   conta precisa de mais largura para os dois vetores com o botão ±. */
+   conta alarga para caber um vetor com o botão ± sem cortar (o segundo desce). */
 @media (min-width: 60rem) and (max-width: 75rem) and (max-height: 50rem) and (pointer: coarse) {
   .area-trabalho {
     grid-template-columns: minmax(19rem, 21rem) minmax(0, 1fr) minmax(16rem, 18rem);

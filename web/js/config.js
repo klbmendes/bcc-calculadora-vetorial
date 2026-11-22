@@ -76,7 +76,9 @@ export const GRAFICO = Object.freeze({
   divisoesGradeCompacta: 5,
   /** Largura abaixo da qual o gráfico usa menos marcações nos eixos. */
   consultaCompacta: '(max-width: 30rem)',
-  olhoCamera3d: { x: 1.3, y: 1.15, z: 0.75 },
+  // Olhando de lado (x à direita, y em profundidade, z para cima): vetores com os três
+  // componentes positivos ficam atravessados na tela, não apontando para a câmera.
+  olhoCamera3d: { x: 0.82, y: -1.55, z: 0.75 },
   /** Traço da projeção de um componente (igual no 2D e no 3D). */
   projecao: { traco: 'dash', largura: 2.5 },
   tamanhoPonta2d: 22,

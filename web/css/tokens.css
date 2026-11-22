@@ -85,7 +85,7 @@
 /* No toque, a pauta fica mais espaçada: cada linha é um alvo de pelo menos 44px. */
 @media (pointer: coarse) {
   :root {
-    --linha: 2.75rem;
+    --linha: var(--altura-md);
   }
 }
 

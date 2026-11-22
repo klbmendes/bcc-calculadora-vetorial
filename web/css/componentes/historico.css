@@ -50,9 +50,3 @@
   text-overflow: ellipsis;
   font-size: var(--texto-sm);
 }
-
-@media (pointer: coarse) {
-  .historico__item {
-    min-height: var(--altura-md);
-  }
-}

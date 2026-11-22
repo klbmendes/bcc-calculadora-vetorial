@@ -60,6 +60,32 @@ test('3D: cada seta vai da origem até o vetor', () => {
   for (const valores of [[2, 3, 1], [4, 1, 2], [5, 0, -10]]) assert.ok(setaAte(data, valores), `seta até ${valores}`);
 });
 
+test('3D: chão em z = 0, eixos pela origem com números e sombra só de quem sai do chão', () => {
+  const { data, layout } = figura(3, [2, 3, 1], [4, 1, 0], [6, 4, 1], 'paralelogramo');
+  const chao = data.find((traco) => traco.type === 'mesh3d' && traco.z.every((z) => z === 0));
+  assert.ok(chao, 'plano xy em z = 0');
+  const textos = data.filter((traco) => traco.mode === 'text').map((traco) => traco.text[0]);
+  for (const nome of ['x', 'y', 'z']) assert.ok(textos.includes(`<i>${nome}</i>`), `eixo ${nome}`);
+  const numeros = data.filter((traco) => traco.mode === 'markers+text');
+  assert.equal(numeros.length, 3);
+  assert.ok(numeros.every((traco) => !traco.text.includes('0')), 'o 0 da origem não se repete');
+  // b está no chão (z = 0): só a e c ganham a altura pontilhada.
+  const alturas = data.filter((traco) => traco.line?.dash === 'dot' && traco.z?.[1] === 0 && traco.x?.[0] === traco.x?.[1]);
+  assert.equal(alturas.length, 2);
+  assert.equal(layout.scene.xaxis.showticklabels, false);
+});
+
+test('3D: a ponta de cada eixo fica dentro da faixa e depois da origem, mesmo com um eixo muito longo', () => {
+  const { data, layout } = figura(3, [0.5, 0, 100], [0, 0.5, 0], [0.5, 0.5, 100], 'paralelogramo');
+  const cones = data.filter((traco) => traco.type === 'cone' && traco.colorscale?.[0]?.[1] === '#555');
+  assert.equal(cones.length, 3);
+  const faixas = [layout.scene.xaxis.range, layout.scene.yaxis.range, layout.scene.zaxis.range];
+  cones.forEach((cone, indice) => {
+    const ponta = [cone.x[0], cone.y[0], cone.z[0]][indice];
+    assert.ok(ponta >= 0 && ponta <= faixas[indice][1], `eixo ${indice}: ponta em ${ponta}`);
+  });
+});
+
 test('dimensão 5: uma barra por componente com o valor de cada vetor', () => {
   const a = [2, -1, 3, 0, 1.5];
   const b = [1, 2, -2, 1, 0.5];

@@ -21,9 +21,14 @@ export default {
       await new Promise((pronto) => requestAnimationFrame(pronto)); // KaTeX do filho já desenhado
       const elemento = linha.value;
       if (!elemento) return;
+      // O rótulo "Resposta." não encolhe com a conta: algumas passadas até caber.
+      let escala = 1;
       elemento.style.setProperty('--ajuste', '1');
-      const escala = Math.min(1, Math.floor((elemento.clientWidth / elemento.scrollWidth) * 100) / 100);
-      elemento.style.setProperty('--ajuste', String(Math.max(INTERFACE.escalaMinimaResposta, escala)));
+      for (let passada = 0; passada < 4 && elemento.scrollWidth > elemento.clientWidth; passada++) {
+        escala = Math.max(INTERFACE.escalaMinimaResposta, Math.floor(escala * (elemento.clientWidth / elemento.scrollWidth) * 100) / 100);
+        elemento.style.setProperty('--ajuste', String(escala));
+        if (escala === INTERFACE.escalaMinimaResposta) break;
+      }
     }
     let observador = null;
     onMounted(() => {
