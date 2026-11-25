@@ -27,8 +27,8 @@ O cálculo é feito pelo código Java do próprio trabalho, não por uma bibliot
 
 ## Capabilities and Constraints
 
-- Operações atuais: soma, subtração, multiplicação por escalar, produto escalar, módulo, produto vetorial.
-- Dimensão dos vetores dinâmica (2 a N). Produto vetorial exige dimensão 3; soma, subtração e produto escalar exigem mesma dimensão. Essas regras já vivem no Java e suas mensagens de erro devem chegar ao usuário.
+- Operações atuais: soma, subtração, multiplicação por escalar, produto escalar, módulo, produto vetorial e produto misto.
+- Dimensão dos vetores dinâmica (2 a N). Produto vetorial e produto misto exigem dimensão 3; soma, subtração e produto escalar exigem mesma dimensão. Essas regras já vivem no Java e suas mensagens de erro devem chegar ao usuário.
 - Visualização geométrica apenas quando a dimensão é 2 ou 3.
 - Nada hardcoded no frontend: o catálogo de operações (nome, símbolo, aridade, tipo de resultado) vem da API.
 - Idioma da interface: português do Brasil.

@@ -397,13 +397,16 @@ function figuraComponentes(series, destaque, cores, dimensao, revisaoVista) {
 
 // ---------- construção geométrica ----------
 
-/** Liga as séries (a, b e o resultado c) à construção da operação escolhida. */
+/**
+ * Liga as séries (a, b, o terceiro vetor de entrada e o resultado) à construção da
+ * operação escolhida. O terceiro vetor só existe no produto misto, cujo resultado é um número.
+ */
 function construcaoDasSeries(tipo, series, cores) {
   const pronta = (id) => series.find((serie) => serie.id === id && !serie.pendente);
-  const [a, b, c] = ['vetor-0', 'vetor-1', 'resultado'].map(pronta);
+  const [a, b, terceiro, c] = ['vetor-0', 'vetor-1', 'vetor-2', 'resultado'].map(pronta);
   return construir(
     tipo,
-    { a: a?.valores, b: b?.valores, c: c?.valores },
+    { a: a?.valores, b: b?.valores, c: c?.valores, terceiro: terceiro?.valores },
     { a: a?.cor ?? cores.tintaSuave, b: b?.cor ?? cores.tintaSuave, c: c?.cor ?? cores.tintaSuave, guia: cores.tintaSuave },
   );
 }

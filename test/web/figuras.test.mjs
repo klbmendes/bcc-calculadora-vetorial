@@ -94,3 +94,54 @@ test('dimensão 5: uma barra por componente com o valor de cada vetor', () => {
   const barras = data.filter((traco) => traco.type === 'bar');
   for (const valores of [a, b, c]) assert.ok(barras.some((traco) => JSON.stringify(traco.y) === JSON.stringify(valores)));
 });
+
+test('resultado pendente fica na origem e não entra na construção', () => {
+  const { data } = construirFigura({
+    series: [serie('vetor-0', 'a', [2, 3]), serie('vetor-1', 'b', [4, 1]), { ...serie('resultado', 'c', [0, 0]), pendente: true }],
+    destaque: { componente: null, ids: ['resultado'] }, cores: CORES, dimensao: 2, revisaoVista: 0, construcao: 'escala',
+  });
+  // escala usa c: com c pendente a reta só considera a, e nada fica infinito ou NaN.
+  for (const traco of data) for (const valor of [...(traco.x ?? []), ...(traco.y ?? [])]) {
+    assert.ok(valor === null || Number.isFinite(valor));
+  }
+});
+
+test('grifo do passo ativo: projeção do componente no eixo (2D e 3D)', () => {
+  const grifo2d = construirFigura({
+    series: [serie('vetor-0', 'a', [2, 3]), serie('vetor-1', 'b', [4, 1]), serie('resultado', 'c', [6, 4])],
+    destaque: { componente: 0, ids: ['resultado'] }, cores: CORES, dimensao: 2, revisaoVista: 0, construcao: 'paralelogramo',
+  }).data.find((traco) => traco.line?.color === CORES.marcaTexto);
+  assert.deepEqual([grifo2d.x, grifo2d.y], [[0, 6], [0, 0]]);
+  const grifo3d = construirFigura({
+    series: [serie('vetor-0', 'a', [2, 3, 1]), serie('vetor-1', 'b', [4, 1, 2]), serie('resultado', 'c', [6, 4, 3])],
+    destaque: { componente: 2, ids: ['resultado'] }, cores: CORES, dimensao: 3, revisaoVista: 0, construcao: 'paralelogramo',
+  }).data.find((traco) => traco.line?.color === CORES.marcaTexto);
+  assert.deepEqual([grifo3d.x, grifo3d.y, grifo3d.z], [[0, 0], [0, 0], [0, 3]]);
+});
+
+test('vetor nulo no espaço não ganha ponta (cone sem direção)', () => {
+  const { data } = figura(3, [0, 0, 0], [4, 1, 2], [0, 0, 0], 'paralelogramo');
+  const pontas = data.filter((traco) => traco.type === 'cone' && traco.colorscale?.[0]?.[1] === '#123');
+  assert.equal(pontas.length, 1, 'só b tem ponta');
+});
+
+test('tela estreita usa menos divisões na grade', () => {
+  const normal = construirFigura({ series: [serie('vetor-0', 'a', [9, 9])], destaque: { componente: null, ids: [] }, cores: CORES, dimensao: 2, revisaoVista: 0 });
+  const compacta = construirFigura({ series: [serie('vetor-0', 'a', [9, 9])], destaque: { componente: null, ids: [] }, cores: CORES, dimensao: 2, revisaoVista: 0, compacto: true });
+  assert.ok(compacta.layout.xaxis.dtick > normal.layout.xaxis.dtick);
+});
+
+test('a vista inclui a construção, não só os vetores (subtração mostra −b)', () => {
+  const { layout } = figura(2, [2, 3], [4, 1], [-2, 2], 'diferenca');
+  assert.ok(layout.xaxis.range[0] <= -4 && layout.yaxis.range[0] <= -1);
+});
+
+test('produto misto: três setas e as nove arestas do paralelepípedo', () => {
+  const { data } = construirFigura({
+    series: [serie('vetor-0', 'a', [1, 2, 3]), serie('vetor-1', 'b', [4, -1, 2]), serie('vetor-2', 'c', [2, 0, 1])],
+    destaque: { componente: null, ids: [] }, cores: CORES, dimensao: 3, revisaoVista: 0, construcao: 'paralelepipedo',
+  });
+  for (const valores of [[1, 2, 3], [4, -1, 2], [2, 0, 1]]) assert.ok(setaAte(data, valores), `seta até ${valores}`);
+  const arestas = data.filter((traco) => traco.type === 'scatter3d' && traco.line?.dash === 'dash');
+  assert.equal(arestas.length, 9);
+});

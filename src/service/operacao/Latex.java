@@ -68,8 +68,9 @@ public final class Latex {
         return Arrays.stream(valores).allMatch(Latex::exibidoSemArredondar) ? " = " : " \\approx ";
     }
 
-    public static String relacao(Vetor vetor) {
-        return relacao(vetor.getValores());
+    /** Relação de uma conta cujos números exibidos são os componentes destes vetores. */
+    public static String relacao(Vetor... vetores) {
+        return relacao(Arrays.stream(vetores).flatMapToDouble(vetor -> Arrays.stream(vetor.getValores())).toArray());
     }
 
     /** Relação de uma soma de parcelas exibidas com o total: "8 + 3 = 11". */

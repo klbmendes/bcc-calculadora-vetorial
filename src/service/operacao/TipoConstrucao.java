@@ -16,7 +16,9 @@ public enum TipoConstrucao {
     /** Catetos formados pelos componentes (Pitágoras). */
     CATETOS("catetos"),
     /** Plano de a e b e o ângulo reto do resultado com esse plano. */
-    PERPENDICULAR("perpendicular");
+    PERPENDICULAR("perpendicular"),
+    /** Produto misto: o paralelepípedo formado pelos três vetores. */
+    PARALELEPIPEDO("paralelepipedo");
 
     private final String chave;
 

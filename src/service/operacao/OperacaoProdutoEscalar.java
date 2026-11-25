@@ -61,7 +61,8 @@ public class OperacaoProdutoEscalar extends OperacaoBase {
             return List.of();
         }
         double cosseno = Math.max(-1, Math.min(1, produto / (moduloA * moduloB)));
-        long graus = Math.round(Math.toDegrees(Math.acos(cosseno)));
+        // Uma casa decimal, como nas contas feitas à mão (62,2°).
+        double graus = Math.round(Math.toDegrees(Math.acos(cosseno)) * 10) / 10.0;
         String normas = "\\lVert " + Latex.vetor(0) + " \\rVert\\,\\lVert " + Latex.vetor(1) + " \\rVert";
         String fracao = "\\frac{" + Latex.vetor(0) + " \\cdot " + Latex.vetor(1) + "}{" + normas + "}"
                 + Latex.relacao(produto, moduloA, moduloB)
@@ -70,6 +71,6 @@ public class OperacaoProdutoEscalar extends OperacaoBase {
                 Passo.geral("Cosseno do ângulo entre os vetores",
                         "\\cos\\theta = " + fracao + Latex.relacao(produto, moduloA, moduloB, cosseno) + Latex.numero(cosseno)),
                 Passo.geral("Ângulo, o mesmo θ do gráfico",
-                        "\\theta" + Latex.relacao(cosseno) + "\\arccos(" + Latex.numero(cosseno) + ") \\approx " + graus + "^\\circ"));
+                        "\\theta" + Latex.relacao(cosseno) + "\\arccos(" + Latex.numero(cosseno) + ") \\approx " + Latex.numero(graus) + "^\\circ"));
     }
 }
