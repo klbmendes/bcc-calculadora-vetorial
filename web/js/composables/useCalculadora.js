@@ -1,7 +1,8 @@
 import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import { executarOperacao, ErroApi } from '../services/api.js';
 import { ARMAZENAMENTO, INTERFACE } from '../config.js';
-import { lerNumero, numeroParaCampo } from '../utils/numeros.js';
+import { lerNumero } from '../utils/numeros.js';
+import * as regras from '../utils/regras.js';
 import { lerArmazenado, salvarArmazenado } from '../utils/armazenamento.js';
 
 /**
@@ -15,7 +16,7 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
   const limitesDimensao = computed(() => catalogo.dimensao);
 
   const sessao = lerArmazenado(ARMAZENAMENTO.sessao, null);
-  const estadoInicial = sessaoValida(sessao) ? sessao : estadoDeExemplo();
+  const estadoInicial = regras.estadoInicial(sessao, catalogo);
 
   const operacaoId = ref(estadoInicial.operacaoId);
   const dimensao = ref(estadoInicial.dimensao);
@@ -23,11 +24,7 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
   const campoEscalar = ref(estadoInicial.campoEscalar);
 
   const ultimaResposta = ref(null);
-  // Ao trocar de operação, a resposta anterior não aparece sob o nome da nova enquanto
-  // o recálculo não chega: só vale a resposta da operação selecionada.
-  const resultado = computed(() =>
-    ultimaResposta.value?.operacao === operacaoId.value ? ultimaResposta.value : null,
-  );
+  const resultado = computed(() => regras.respostaDaOperacao(ultimaResposta.value, operacaoId.value));
   const erro = ref(null);
   const carregando = ref(false);
   const componenteDestacado = ref(null);
@@ -56,14 +53,7 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
       !escalarInvalido.value,
   );
 
-  /** Mensagem quando a operação exige outra dimensão (ex.: produto vetorial só em R³). */
-  const incompatibilidade = computed(() => {
-    const exigida = operacao.value.dimensaoExigida;
-    if (exigida == null || exigida === dimensao.value) {
-      return null;
-    }
-    return { dimensaoExigida: exigida, mensagem: `${operacao.value.nome} só existe em dimensão ${exigida}.` };
-  });
+  const incompatibilidade = computed(() => regras.incompatibilidade(operacao.value, dimensao.value));
 
   /** Vetores numéricos prontos para desenhar (null nos que estão incompletos). */
   const vetoresDesenhaveis = computed(() =>
@@ -81,33 +71,17 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
     componenteDestacado.value = null;
   }
 
-  function limitarDimensao(nova) {
-    const { minima, maxima } = limitesDimensao.value;
-    return Math.min(maxima, Math.max(minima, nova));
-  }
-
-  /**
-   * Componentes preenchidos (diferentes de zero) que somem ao ir para a dimensão
-   * `nova`, em todos os vetores, inclusive os que a operação atual não usa.
-   * @returns {{ vetor: string, componente: number }[]}  componente com índice base 1
-   */
   function componentesDescartados(nova) {
-    const limitada = limitarDimensao(nova);
-    return numeros.value.flatMap((vetor, indice) =>
-      vetor
-        .slice(limitada)
-        .map((valor, deslocamento) => (valor ? { vetor: nomesVetores.value[indice], componente: limitada + deslocamento + 1 } : null))
-        .filter(Boolean),
-    );
+    return regras.componentesDescartados(numeros.value, nomesVetores.value, nova, limitesDimensao.value);
   }
 
   function definirDimensao(nova) {
-    const limitada = limitarDimensao(nova);
+    const limitada = regras.limitarDimensao(nova, limitesDimensao.value);
     if (limitada === dimensao.value) {
       return;
     }
     dimensao.value = limitada;
-    campos.value = campos.value.map((vetor) => redimensionar(vetor, limitada));
+    campos.value = campos.value.map((vetor) => regras.redimensionar(vetor, limitada));
     componenteDestacado.value = null;
   }
 
@@ -125,7 +99,7 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
   }
 
   function carregarExemplo() {
-    const exemplo = estadoDeExemplo();
+    const exemplo = regras.estadoDeExemplo(catalogo);
     dimensao.value = exemplo.dimensao;
     campos.value = exemplo.campos;
     campoEscalar.value = exemplo.campoEscalar;
@@ -134,7 +108,9 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
   function restaurar(item) {
     operacaoId.value = item.operacaoId;
     dimensao.value = item.dimensao;
-    campos.value = item.campos.map((vetor) => [...vetor]);
+    campos.value = regras.completarVetores(
+      item.campos.map((vetor) => [...vetor]), regras.quantidadeVetores(catalogo.operacoes), item.dimensao,
+    );
     campoEscalar.value = item.campoEscalar;
   }
 
@@ -205,13 +181,7 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
   }
 
   /** Por vetor ativo, os componentes que faltam (ou não são número), em LaTeX: a_{2}. */
-  const faltantes = computed(() =>
-    vetoresAtivos.value.map((indice) =>
-      camposInvalidos.value[indice]
-        .map((invalido, componente) => (invalido ? `${nomesVetores.value[indice]}_{${componente + 1}}` : null))
-        .filter(Boolean),
-    ),
-  );
+  const faltantes = computed(() => regras.faltantes(camposInvalidos.value, vetoresAtivos.value, nomesVetores.value));
 
   /** Tudo o que falta para calcular, em LaTeX: a_{2}, b_{1}, k. */
   const pendencias = computed(() => [...faltantes.value.flat(), ...(escalarInvalido.value ? ['k'] : [])]);
@@ -230,38 +200,12 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
       // Cópia profunda sem os proxies reativos do Vue.
       ...JSON.parse(JSON.stringify(estadoAtual())),
       operacaoNome: operacao.value.nome,
+      quantidadeVetores: operacao.value.quantidadeVetores,
       expressaoLatex: resposta.expressaoLatex,
       registradoEm: Date.now(),
     };
   }
 
-  function estadoDeExemplo() {
-    const { exemplo, dimensao: limites } = catalogo;
-    const quantidade = Math.max(...catalogo.operacoes.map((item) => item.quantidadeVetores));
-    return {
-      operacaoId: catalogo.operacoes[0].id,
-      dimensao: limites.padrao,
-      campos: Array.from({ length: quantidade }, (_, indice) =>
-        redimensionar((exemplo.vetores[indice] ?? []).map(numeroParaCampo), limites.padrao),
-      ),
-      campoEscalar: numeroParaCampo(exemplo.escalar),
-    };
-  }
-
-  function sessaoValida(estado) {
-    if (!estado || !Array.isArray(estado.campos)) {
-      return false;
-    }
-    const { minima, maxima } = catalogo.dimensao;
-    const quantidade = Math.max(...catalogo.operacoes.map((item) => item.quantidadeVetores));
-    return (
-      catalogo.operacoes.some((item) => item.id === estado.operacaoId) &&
-      estado.dimensao >= minima &&
-      estado.dimensao <= maxima &&
-      estado.campos.length === quantidade &&
-      estado.campos.every((vetor) => Array.isArray(vetor) && vetor.length === estado.dimensao)
-    );
-  }
 
   return {
     operacoes,
@@ -297,8 +241,4 @@ export function useCalculadora(catalogo, { aoCalcular } = {}) {
     pendencias,
     recalcular: calcular,
   };
-}
-
-function redimensionar(vetor, tamanho) {
-  return Array.from({ length: tamanho }, (_, indice) => vetor[indice] ?? '0');
 }

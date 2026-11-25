@@ -19,7 +19,8 @@ const VAZIA = { linhas: [], planos: [] };
 
 /**
  * @param {string|undefined} tipo  chave vinda do catálogo (TipoConstrucao no Java)
- * @param {{ a?: number[], b?: number[], c?: number[] }} vetores  valores já prontos
+ * @param {{ a?: number[], b?: number[], c?: number[], terceiro?: number[] }} vetores  valores já prontos
+ *   (c é o resultado; terceiro é a terceira entrada, usada pelo produto misto)
  * @param {{ a: string, b: string, c: string, guia: string }} cores
  */
 export function construir(tipo, vetores, cores) {
@@ -110,6 +111,17 @@ const CONSTRUCOES = {
     return { linhas: [linha(caminho, cores.guia)], planos: [] };
   },
 
+  /** O paralelepípedo de a, b e o terceiro vetor (volume = |[a, b, c]|), com a base de a e b sombreada. */
+  paralelepipedo({ a, b, terceiro }, cores) {
+    if (!a || !b || !terceiro || a.length !== 3) {
+      return { linhas: Array.from({ length: 9 }, () => linha([], cores.guia)), planos: [] };
+    }
+    return {
+      linhas: arestasDoParalelepipedo(a, b, terceiro).map((pontos) => linha(pontos, cores.guia)),
+      planos: [{ vertices: [origem(a), a, somar(a, b), b], cor: cores.guia }],
+    };
+  },
+
   /** O plano de a e b (área = |c|) e o ângulo reto entre c e esse plano. */
   perpendicular({ a, b, c }, cores) {
     const vazias = { linhas: [linha([], cores.guia), linha([], cores.guia)], planos: [] };
@@ -129,6 +141,15 @@ const CONSTRUCOES = {
   },
 };
 
+/** As 9 arestas do paralelepípedo que não são os próprios vetores a, b e o terceiro. */
+function arestasDoParalelepipedo(a, b, w) {
+  const ab = somar(a, b);
+  const aw = somar(a, w);
+  const bw = somar(b, w);
+  const abw = somar(ab, w);
+  return [[a, ab], [a, aw], [b, ab], [b, bw], [w, aw], [w, bw], [ab, abw], [aw, abw], [bw, abw]];
+}
+
 /** Arco entre a e b, no plano dos dois, com o valor de θ em graus. */
 function arcoDoAngulo(a, b, cor) {
   const ua = escalar(a, 1 / norma(a));
@@ -145,7 +166,7 @@ function arcoDoAngulo(a, b, cor) {
   const meio = Math.floor(estilo.passosArco / 2);
   return linha(pontos, cor, {
     traco: 'solid',
-    texto: `θ ≈ ${formatarNumero(Math.round((theta * 180) / Math.PI))}°`,
+    texto: `θ ≈ ${formatarNumero(Math.round((theta * 1800) / Math.PI) / 10)}°`,
     indiceTexto: meio,
     posicaoTexto: paraFora(pontos[meio]),
   });

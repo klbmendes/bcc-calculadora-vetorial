@@ -1,14 +1,11 @@
 import { ref } from 'vue';
 import { ARMAZENAMENTO, INTERFACE } from '../config.js';
 import { lerArmazenado, salvarArmazenado } from '../utils/armazenamento.js';
+import { chaveDoHistorico } from '../utils/regras.js';
 
 /** Histórico dos últimos cálculos bem-sucedidos, persistido no navegador. */
 export function useHistorico() {
   const itens = ref(lerArmazenado(ARMAZENAMENTO.historico, []));
-
-  function chaveDe(item) {
-    return JSON.stringify([item.operacaoId, item.campos, item.campoEscalar]);
-  }
 
   // Só registra depois de uma pausa na digitação, para não guardar cada tecla.
   let temporizador = null;
@@ -18,8 +15,8 @@ export function useHistorico() {
   }
 
   function adicionar(item) {
-    const chave = chaveDe(item);
-    const restantes = itens.value.filter((existente) => chaveDe(existente) !== chave);
+    const chave = chaveDoHistorico(item);
+    const restantes = itens.value.filter((existente) => chaveDoHistorico(existente) !== chave);
     itens.value = [item, ...restantes].slice(0, INTERFACE.limiteHistorico);
     salvarArmazenado(ARMAZENAMENTO.historico, itens.value);
   }

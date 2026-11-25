@@ -21,6 +21,7 @@ public record Configuracao(
         int dimensaoPadrao,
         double[] exemploA,
         double[] exemploB,
+        double[] exemploC,
         double exemploEscalar) {
 
     private static final Path ARQUIVO_PADRAO = Path.of("config", "app.properties");
@@ -44,6 +45,7 @@ public record Configuracao(
                 inteiro(propriedades, "vetor.dimensaoPadrao"),
                 vetor(propriedades, "exemplo.a"),
                 vetor(propriedades, "exemplo.b"),
+                vetorOpcional(propriedades, "exemplo.c"),
                 Double.parseDouble(texto(propriedades, "exemplo.escalar")));
         configuracao.validar();
         return configuracao;
@@ -68,6 +70,12 @@ public record Configuracao(
 
     private static int inteiro(Properties propriedades, String chave) {
         return Integer.parseInt(texto(propriedades, chave));
+    }
+
+    /** Vetor que pode faltar no arquivo (vira vazio; a tela completa com zeros). */
+    private static double[] vetorOpcional(Properties propriedades, String chave) {
+        String valor = propriedades.getProperty(chave);
+        return valor == null || valor.isBlank() ? new double[0] : vetor(propriedades, chave);
     }
 
     private static double[] vetor(Properties propriedades, String chave) {

@@ -18,6 +18,7 @@ import service.operacao.Operacao;
 import service.operacao.Passo;
 import service.operacao.RegistroOperacoes;
 import service.operacao.ResultadoOperacao;
+import service.operacao.TipoResultado;
 
 /**
  * Rotas da API:
@@ -88,7 +89,7 @@ public class ControladorApi implements HttpHandler {
         dimensao.put("padrao", configuracao.dimensaoPadrao());
 
         Map<String, Object> exemplo = new LinkedHashMap<>();
-        exemplo.put("vetores", List.of(configuracao.exemploA(), configuracao.exemploB()));
+        exemplo.put("vetores", List.of(configuracao.exemploA(), configuracao.exemploB(), configuracao.exemploC()));
         exemplo.put("escalar", configuracao.exemploEscalar());
 
         int maximoVetores = registro.todas().stream().mapToInt(Operacao::quantidadeVetores).max().orElse(0);
@@ -98,8 +99,12 @@ public class ControladorApi implements HttpHandler {
         }
         Map<String, Object> nomes = new LinkedHashMap<>();
         nomes.put("vetores", nomesVetores);
-        // O resultado leva o nome seguinte ao dos vetores de entrada (a, b → c).
-        nomes.put("resultado", Latex.nomeVetor(maximoVetores));
+        // O resultado vetorial leva o nome seguinte ao das entradas das operações que o
+        // produzem (a, b → c); o produto misto usa c como entrada, mas devolve um número.
+        int entradasComResultadoVetorial = registro.todas().stream()
+                .filter(operacao -> operacao.tipoResultado() == TipoResultado.VETOR)
+                .mapToInt(Operacao::quantidadeVetores).max().orElse(maximoVetores);
+        nomes.put("resultado", Latex.nomeVetor(entradasComResultadoVetorial));
 
         Map<String, Object> resposta = new LinkedHashMap<>();
         resposta.put("nomes", nomes);

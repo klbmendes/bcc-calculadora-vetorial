@@ -10,6 +10,7 @@ import { useCalculadora } from '../composables/useCalculadora.js';
 import { useHistorico } from '../composables/useHistorico.js';
 import { useDesfazer } from '../composables/useDesfazer.js';
 import { subscrito } from '../utils/numeros.js';
+import { descartadosParaAviso } from '../utils/regras.js';
 import { INTERFACE } from '../config.js';
 
 /** Elementos onde o teclado é do usuário (Ctrl+Z desfaz a digitação, não a ação). */
@@ -55,13 +56,16 @@ export default {
 
     /** Diminuir a dimensão descarta os últimos componentes: se havia algo neles, oferece desfazer. */
     function definirDimensao(nova) {
-      const descartados = nucleo.componentesDescartados(nova).map(({ vetor, componente }) => `${vetor}${subscrito(componente)}`);
+      const visiveis = nucleo.vetoresAtivos.value.map((indice) => nucleo.nomesVetores.value[indice]);
+      const aviso = descartadosParaAviso(nucleo.componentesDescartados(nova), visiveis);
+      const descartados = aviso.itens.map(({ vetor, componente }) => `${vetor}${subscrito(componente)}`);
       if (!descartados.length) {
         nucleo.definirDimensao(nova);
         return;
       }
       const quais = descartados.length > INTERFACE.maximoListado ? `${descartados.length} componentes` : juntarComE(descartados);
-      protegida(`Dimensão ${nova}: ${quais} ${descartados.length > 1 ? 'saíram' : 'saiu'} da conta.`, nucleo.definirDimensao)(nova);
+      const onde = aviso.foraDaOperacao ? ', fora desta operação,' : '';
+      protegida(`Dimensão ${nova}: ${quais}${onde} ${descartados.length > 1 ? 'saíram' : 'saiu'} da conta.`, nucleo.definirDimensao)(nova);
     }
 
     function limparHistorico() {

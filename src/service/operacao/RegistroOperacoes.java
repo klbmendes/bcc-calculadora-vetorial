@@ -27,7 +27,8 @@ public class RegistroOperacoes {
                 new OperacaoMultiplicacaoEscalar(calculadora),
                 new OperacaoProdutoEscalar(calculadora),
                 new OperacaoModulo(calculadora),
-                new OperacaoProdutoVetorial(calculadora)
+                new OperacaoProdutoVetorial(calculadora),
+                new OperacaoProdutoMisto(calculadora)
         ));
     }
 

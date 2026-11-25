@@ -6,6 +6,7 @@ bin/
 # fica em DESIGN.md e PRODUCT.md, que continuam versionados.
 .impeccable/
 .claude/
+.playwright-cli/
 
 # Páginas temporárias de captura
 web/_*.html
